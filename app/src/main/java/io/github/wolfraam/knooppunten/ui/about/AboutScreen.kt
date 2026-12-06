@@ -106,7 +106,7 @@ fun AboutScreen(onBack: () -> Unit, onLicenses: () -> Unit) {
 
 /** Zelfde tekst als docs/PRIVACY.md (de privacyverklaring voor de Play Store). */
 private val PRIVACY = """
-    Knooppunten Fietsen verzamelt geen gegevens over jou. Er is geen account, geen reclame en geen statistiek of foutrapportage naar de makers.
+    Knooppunten Fietsroutes verzamelt geen gegevens over jou. Er is geen account, geen reclame en geen statistiek of foutrapportage naar de makers.
 
     • Je routes en instellingen staan alleen op je telefoon, en in de back-up van je telefoon als je die aan hebt staan.
     • Je locatie wordt alleen op de kaart en tijdens het navigeren gebruikt. Die verlaat je telefoon niet.

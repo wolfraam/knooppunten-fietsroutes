@@ -1,4 +1,4 @@
-# Testscript Knooppunten Fietsen
+# Testscript Knooppunten Fietsroutes
 
 Volledige handmatige test van de app, uit te voeren op elk ondersteund API-level
 (minSdk 26 t/m targetSdk 37). Elke test heeft een nummer; noteer per API-level

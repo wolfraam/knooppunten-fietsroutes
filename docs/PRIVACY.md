@@ -1,8 +1,8 @@
-# Privacyverklaring Knooppunten Fietsen
+# Privacyverklaring Knooppunten Fietsroutes
 
 *Laatst bijgewerkt: 27 november 2026*
 
-Knooppunten Fietsen verzamelt geen gegevens over jou. Er is geen account, geen reclame en geen
+Knooppunten Fietsroutes verzamelt geen gegevens over jou. Er is geen account, geen reclame en geen
 statistiek of foutrapportage naar de makers.
 
 - **Routes en instellingen** staan alleen op je telefoon, en in de back-up van je telefoon als je

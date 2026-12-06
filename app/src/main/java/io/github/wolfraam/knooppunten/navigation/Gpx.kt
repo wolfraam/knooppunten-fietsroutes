@@ -8,7 +8,7 @@ import java.util.Locale
  */
 fun buildGpx(name: String, track: RouteTrack): String = buildString {
     append("""<?xml version="1.0" encoding="UTF-8"?>""").append('\n')
-    append("""<gpx version="1.1" creator="Knooppunten Fietsen" xmlns="http://www.topografix.com/GPX/1/1" """)
+    append("""<gpx version="1.1" creator="Knooppunten Fietsroutes" xmlns="http://www.topografix.com/GPX/1/1" """)
     append("""xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" """)
     append("""xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">""").append('\n')
     append("  <metadata>\n")
