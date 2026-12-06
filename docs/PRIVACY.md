@@ -20,4 +20,4 @@ statistiek of foutrapportage naar de makers.
 
 De app bevat geen code van derden die gegevens verzamelt (geen advertentie- of analysediensten).
 
-Vragen? Open een issue op <https://github.com/wolfraam/knooppunten-fietsen/issues>.
+Vragen? Open een issue op <https://github.com/wolfraam/knooppunten-fietsroutes/issues>.
