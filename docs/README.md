@@ -27,6 +27,9 @@ Geen account, geen reclame en geen tracking. Zie de [privacyverklaring](PRIVACY.
 ./gradlew installDebug
 ```
 
+Meer over de techniek, testen, publiceren en het bijwerken van de data staat in
+[ONTWIKKELEN.md](ONTWIKKELEN.md).
+
 ## Licentie
 
 De code valt onder de [Apache License 2.0](../LICENSE). Voor de meegeleverde data gelden andere

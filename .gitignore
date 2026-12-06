@@ -7,7 +7,7 @@ local.properties
 captures/
 __pycache__/
 
-# Uploadsleutel voor de Play Store (zie README)
+# Uploadsleutel voor de Play Store (zie docs/ONTWIKKELEN.md)
 keystore.properties
 *.jks
 *.keystore
