@@ -41,6 +41,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -99,7 +101,7 @@ class RouteListViewModel(
 
     fun create(onCreated: (Long) -> Unit) {
         viewModelScope.launch {
-            val id = dao.insert(Route(name = RouteNames.NEW, autoName = true))
+            val id = dao.insert(Route(name = RouteNames.new(), autoName = true))
             onCreated(id)
         }
     }
@@ -123,10 +125,10 @@ fun RouteListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Mijn routes") },
+                title = { Text(stringResource(R.string.my_routes)) },
                 actions = {
                     IconButton(onClick = onSettings) {
-                        Icon(painterResource(R.drawable.ic_settings), contentDescription = "Instellingen")
+                        Icon(painterResource(R.drawable.ic_settings), contentDescription = stringResource(R.string.settings))
                     }
                 },
             )
@@ -137,7 +139,7 @@ fun RouteListScreen(
                 ExtendedFloatingActionButton(
                     onClick = { viewModel.create(onCreated) },
                     icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
-                    text = { Text("Nieuwe route") },
+                    text = { Text(stringResource(R.string.new_route)) },
                 )
             }
         },
@@ -183,7 +185,7 @@ private fun RouteCard(route: RouteSummary, onClick: () -> Unit) {
             val track = route.track
             Text(
                 when {
-                    route.count == 0 -> plain("Nog geen knooppunten")
+                    route.count == 0 -> plain(stringResource(R.string.no_junctions_yet))
                     track == null -> plain(nodeCount(route.count))
                     else -> buildAnnotatedString {
                         withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)) {
@@ -204,7 +206,8 @@ private fun RouteCard(route: RouteSummary, onClick: () -> Unit) {
 
 private fun plain(text: String) = buildAnnotatedString { append(text) }
 
-private fun nodeCount(n: Int) = "$n ${if (n == 1) "knooppunt" else "knooppunten"}"
+@Composable
+private fun nodeCount(n: Int) = pluralStringResource(R.plurals.junction_count, n, n)
 
 /** Kaartje van het traject over de hele breedte van de kaart; zonder knooppunten een leeg vlak. */
 @Composable
@@ -241,31 +244,31 @@ private fun Welcome(onCreate: () -> Unit, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Fietsen van knooppunt naar knooppunt", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.welcome_title), style = MaterialTheme.typography.headlineSmall)
             Text(
-                "Stel een route samen uit de knooppunten, en laat je erlangs leiden.",
+                stringResource(R.string.welcome_text),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         WelcomeStep(
             "1",
-            "Kies je start en je bestemming",
-            "Tik ze aan op de kaart. De knooppunten ertussen vult de app zelf in.",
+            stringResource(R.string.welcome_step1_title),
+            stringResource(R.string.welcome_step1_text),
         )
         WelcomeStep(
             "2",
-            "Start de navigatie",
-            "Je ziet steeds naar welk knooppunt je fietst en hoe ver het nog is. Als je wilt, zegt een stem het hardop.",
+            stringResource(R.string.welcome_step2_title),
+            stringResource(R.string.welcome_step2_text),
         )
         WelcomeStep(
             "3",
-            "Volg de bordjes",
-            "Onderweg wijzen de groene bordjes de weg naar het volgende nummer. Raak je van de route, dan zie je hoe je terugkomt.",
+            stringResource(R.string.welcome_step3_title),
+            stringResource(R.string.welcome_step3_text),
         )
         Button(onClick = onCreate, modifier = Modifier.fillMaxWidth().height(56.dp)) {
             Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.size(20.dp))
-            Text("Maak je eerste route", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 8.dp))
+            Text(stringResource(R.string.create_first_route), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 8.dp))
         }
     }
 }

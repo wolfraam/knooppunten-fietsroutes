@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -69,6 +70,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -98,6 +100,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -115,12 +119,15 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.wolfraam.knooppunten.R
 import io.github.wolfraam.knooppunten.navigation.LocationStatus
+import io.github.wolfraam.knooppunten.navigation.NavInfo
 import io.github.wolfraam.knooppunten.navigation.NavigateUiState
 import io.github.wolfraam.knooppunten.navigation.NavigationService
 import io.github.wolfraam.knooppunten.navigation.RouteTrack
 import io.github.wolfraam.knooppunten.navigation.TripStats
 import io.github.wolfraam.knooppunten.navigation.formatDistance
+import io.github.wolfraam.knooppunten.navigation.formatDuration
 import io.github.wolfraam.knooppunten.navigation.formatSpeed
+import io.github.wolfraam.knooppunten.navigation.remainingSeconds
 import io.github.wolfraam.knooppunten.ui.edit.LOCATION_PERMISSIONS
 import io.github.wolfraam.knooppunten.ui.edit.hasLocationPermission
 import io.github.wolfraam.knooppunten.ui.map.DarkStatusBarIcons
@@ -129,7 +136,9 @@ import io.github.wolfraam.knooppunten.ui.theme.Green
 import io.github.wolfraam.knooppunten.ui.theme.Orange
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.Date
 
 /** Waarom er (nog) geen positie is. */
 private enum class LocationState { OK, NO_PERMISSION, DISABLED }
@@ -269,7 +278,7 @@ fun NavigateScreen(
                 // Tikken: noord boven; nog eens: weer rijrichting boven. Zelf gedraaid gaat eerst naar noord.
                 MapCompass(
                     orientation = mapOrientation,
-                    label = if (rotation == MapRotation.NORTH_UP) "Kaart in rijrichting" else "Kaart met noord boven",
+                    label = if (rotation == MapRotation.NORTH_UP) stringResource(R.string.map_heading_up) else stringResource(R.string.map_north_up),
                     onClick = {
                         rotation = if (rotation == MapRotation.NORTH_UP) MapRotation.HEADING_UP else MapRotation.NORTH_UP
                     },
@@ -277,11 +286,11 @@ fun NavigateScreen(
             }
             MapButton(
                 icon = if (voiceOn) R.drawable.ic_volume else R.drawable.ic_volume_off,
-                label = if (voiceOn) "Spraak uitzetten" else "Spraak aanzetten",
+                label = if (voiceOn) stringResource(R.string.voice_turn_off) else stringResource(R.string.voice_turn_on),
                 tint = if (voiceOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 onClick = { onVoiceChange(!voiceOn) },
             )
-            MapButton(icon = R.drawable.ic_settings, label = "Instellingen", onClick = onSettings)
+            MapButton(icon = R.drawable.ic_settings, label = stringResource(R.string.settings), onClick = onSettings)
         }
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth(), horizontalAlignment = Alignment.End) {
             if (!follow && ui.position != null) {
@@ -291,7 +300,7 @@ fun NavigateScreen(
                     containerColor = MaterialTheme.colorScheme.surface,
                     contentColor = MaterialTheme.colorScheme.primary,
                 ) {
-                    Icon(painterResource(R.drawable.ic_my_location), contentDescription = "Volg mijn positie")
+                    Icon(painterResource(R.drawable.ic_my_location), contentDescription = stringResource(R.string.follow_position))
                 }
             }
             // Stoppen stopt de navigatie; het scherm sluit dan vanzelf (zie hierboven).
@@ -355,9 +364,10 @@ private fun TopCard(
     val guiding = !ui.loading && track != null && !ui.arrived && status == LocationState.OK && info != null
     // Rechts: wat er na het eerstvolgende komt.
     val after: Pair<String, String>? = if (!guiding) null else when {
-        ui.wrongWay && ui.routeHeading != null -> info.next?.let { "naar" to track.knooppunten[it].ref }
-        ui.rejoin != null && ui.position != null -> info.next?.let { "dan naar" to track.knooppunten[it].ref }
-        else -> "daarna" to (info.afterNext?.let { track.knooppunten[it].ref } ?: "einde")
+        ui.wrongWay && ui.routeHeading != null -> info.next?.let { stringResource(R.string.label_to) to track.knooppunten[it].ref }
+        ui.rejoin != null && ui.position != null -> info.next?.let { stringResource(R.string.label_then_to) to track.knooppunten[it].ref }
+        else -> stringResource(R.string.label_then) to
+            (info.afterNext?.let { track.knooppunten[it].ref } ?: stringResource(R.string.label_end))
     }
     Surface(modifier, shape = RoundedCornerShape(20.dp), color = green, contentColor = onGreen, shadowElevation = 6.dp) {
         Row(Modifier.height(IntrinsicSize.Min)) {
@@ -367,26 +377,26 @@ private fun TopCard(
             ) {
                 when {
                     ui.loading -> CircularProgressIndicator(color = onGreen, modifier = Modifier.size(32.dp))
-                    track == null -> PanelMessage("Deze route heeft te weinig knooppunten om te navigeren.", onGreen)
+                    track == null -> PanelMessage(stringResource(R.string.nav_too_few), onGreen)
                     ui.arrived -> Column {
-                        Text("Je bent er!", color = onGreen, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.nav_arrived), color = onGreen, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                         Text(
-                            "Knooppunt ${track.knooppunten.last().ref} · ${formatDistance(ui.riddenTotal)} gefietst",
+                            stringResource(R.string.nav_arrived_text, track.knooppunten.last().ref, formatDistance(ui.riddenTotal)),
                             color = onGreen.copy(alpha = 0.85f),
                             style = MaterialTheme.typography.bodyLarge,
                         )
                     }
                     status == LocationState.NO_PERMISSION -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PanelMessage("Voor navigeren is je locatie nodig.", onGreen)
+                        PanelMessage(stringResource(R.string.nav_needs_location), onGreen)
                         Button(
                             onClick = onRequestPermission,
                             colors = ButtonDefaults.buttonColors(containerColor = onGreen, contentColor = green),
-                        ) { Text("Toestemming geven") }
+                        ) { Text(stringResource(R.string.nav_allow)) }
                     }
-                    status == LocationState.DISABLED -> PanelMessage("Zet locatie aan om te navigeren.", onGreen)
+                    status == LocationState.DISABLED -> PanelMessage(stringResource(R.string.nav_turn_on_location), onGreen)
                     info == null -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         CircularProgressIndicator(color = onGreen, strokeWidth = 3.dp, modifier = Modifier.size(24.dp))
-                        PanelMessage("Locatie zoeken…", onGreen)
+                        PanelMessage(stringResource(R.string.searching_location), onGreen)
                     }
                     ui.wrongWay && ui.routeHeading != null -> Row(verticalAlignment = Alignment.CenterVertically) {
                         // Wijst de kant van de route op, zoals op de kaart: meestal naar beneden.
@@ -395,9 +405,9 @@ private fun TopCard(
                             size = 60.dp,
                             fill = onGreen,
                             arrowColor = green,
-                            description = "Richting van de route",
+                            description = stringResource(R.string.nav_route_direction),
                         )
-                        Headline("Keer om", "je fietst de verkeerde kant op", onGreen)
+                        Headline(stringResource(R.string.nav_turn_around), stringResource(R.string.nav_wrong_way), onGreen)
                     }
                     ui.rejoin != null && ui.position != null -> {
                         val pos = ui.position
@@ -409,9 +419,9 @@ private fun TopCard(
                             Headline(
                                 formatDistance(r.distance),
                                 when {
-                                    ui.started -> "terug naar de route"
-                                    r.along <= 0.0 -> "naar het begin van de route"
-                                    else -> "naar de route"
+                                    ui.started -> stringResource(R.string.nav_back_to_route)
+                                    r.along <= 0.0 -> stringResource(R.string.nav_to_start)
+                                    else -> stringResource(R.string.nav_to_route)
                                 },
                                 onGreen,
                             )
@@ -423,7 +433,7 @@ private fun TopCard(
                             if (next != null) NodeBadge(next.ref, size = 60.dp, fontSize = 26.sp, fill = onGreen, textColor = green)
                             Headline(
                                 formatDistance(info.distanceToNext),
-                                next?.let { "naar knooppunt ${it.ref}" }.orEmpty(),
+                                next?.let { stringResource(R.string.nav_to_junction, it.ref) }.orEmpty(),
                                 onGreen,
                             )
                         }
@@ -492,7 +502,7 @@ private fun NodeBadge(
 }
 
 /**
- * Paneel onderin. Uitgeklapt: wat er nog komt, de knooppunten op een rij, ritgegevens en Stoppen.
+ * Paneel onderin. Uitgeklapt: de aankomsttijd, wat er nog komt, de knooppunten op een rij, ritgegevens en Stoppen.
  * Ingeklapt: alleen te gaan, snelheid en afgelegd. Wisselen met het streepje bovenaan of door te slepen:
  * het paneel volgt de vinger en springt bij loslaten naar de dichtstbijzijnde stand.
  */
@@ -563,12 +573,13 @@ private fun BottomPanel(
             ).navigationBarsPadding(),
         ) {
             if (collapsible) {
+                val toggleLabel = stringResource(if (expanded) R.string.panel_collapse else R.string.panel_expand)
                 Box(
                     Modifier.fillMaxWidth().height(36.dp)
-                        .clickable(onClickLabel = if (expanded) "Inklappen" else "Uitklappen") { onExpandedChange(!expanded) }
+                        .clickable(onClickLabel = if (expanded) stringResource(R.string.collapse) else stringResource(R.string.expand)) { onExpandedChange(!expanded) }
                         .semantics {
                             role = Role.Button
-                            contentDescription = if (expanded) "Paneel inklappen" else "Paneel uitklappen"
+                            contentDescription = toggleLabel
                         },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -614,23 +625,15 @@ private fun ExpandedPanel(
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = topPadding, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        if (track != null && info != null && !ui.arrived) {
+            ArrivalHeader(info, ui.trip)
+        } else {
             Text(
                 summary(ui),
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (track != null && info != null && !ui.arrived && track.length > 0.0) {
-                val percent = ((track.length - info.remainingDistance) / track.length * 100).roundToInt().coerceIn(0, 100)
-                Text(
-                    "$percent%",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 8.dp),
-                )
-            }
         }
         val next = info?.next
         if (track != null && next != null && !ui.arrived) NodeStrip(track, next, onShowNode)
@@ -651,7 +654,7 @@ private fun ExpandedPanel(
                 ) {
                     Icon(painterResource(R.drawable.ic_edit), contentDescription = null, modifier = Modifier.size(18.dp))
                     Text(
-                        "Route aanpassen",
+                        stringResource(R.string.adjust_route),
                         modifier = Modifier.padding(start = 8.dp),
                         style = MaterialTheme.typography.titleSmall,
                         maxLines = 1,
@@ -674,6 +677,53 @@ private fun ExpandedPanel(
     }
 }
 
+/** Links groot hoe laat je er bent en hoe lang het nog is, rechts de afstand en knooppunten die nog komen. */
+@Composable
+private fun ArrivalHeader(info: NavInfo, trip: TripStats) {
+    val context = LocalContext.current
+    // 24 uur of am/pm, zoals op de telefoon ingesteld.
+    val timeFormat = remember(context) { DateFormat.getTimeFormat(context) }
+    // Ook zonder nieuwe posities (stilstaan) schuift de aankomsttijd op.
+    val now by produceState(System.currentTimeMillis()) {
+        while (true) {
+            delay(CLOCK_TICK_MS)
+            value = System.currentTimeMillis()
+        }
+    }
+    val seconds = remainingSeconds(info.remainingDistance, trip)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Bottom) {
+        HeaderValue(
+            timeFormat.format(Date(now + (seconds * 1000).toLong())),
+            stringResource(R.string.nav_arrival, formatDuration(seconds)),
+            fontSize = 26.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.weight(1f),
+        )
+        HeaderValue(
+            formatDistance(info.remainingDistance),
+            pluralStringResource(R.plurals.nav_junctions_left, info.remainingNodes, info.remainingNodes),
+            fontSize = 20.sp,
+            fontWeight = FontWeight.SemiBold,
+            horizontalAlignment = Alignment.End,
+        )
+    }
+}
+
+@Composable
+private fun HeaderValue(
+    value: String,
+    label: String,
+    fontSize: TextUnit,
+    fontWeight: FontWeight,
+    modifier: Modifier = Modifier,
+    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+) {
+    Column(modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = horizontalAlignment) {
+        Text(value, fontSize = fontSize, lineHeight = 30.sp, fontWeight = fontWeight, maxLines = 1)
+        Text(label, fontSize = 13.sp, lineHeight = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
 @Composable
 private fun CollapsedPanel(ui: NavigateUiState, onClose: () -> Unit) {
     val track = ui.track
@@ -687,9 +737,9 @@ private fun CollapsedPanel(ui: NavigateUiState, onClose: () -> Unit) {
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TripValue("Te gaan", remaining, Modifier.weight(1f))
-        TripValue("Snelheid", currentSpeed(trip), Modifier.weight(1f))
-        TripValue("Afgelegd", formatDistance(trip.distance), Modifier.weight(1f))
+        TripValue(stringResource(R.string.trip_to_go), remaining, Modifier.weight(1f))
+        TripValue(stringResource(R.string.trip_speed), currentSpeed(trip), Modifier.weight(1f))
+        TripValue(stringResource(R.string.trip_distance), formatDistance(trip.distance), Modifier.weight(1f))
         FilledTonalIconButton(
             onClick = onClose,
             modifier = Modifier.size(52.dp),
@@ -704,19 +754,21 @@ private fun CollapsedPanel(ui: NavigateUiState, onClose: () -> Unit) {
     }
 }
 
+@Composable
 private fun summary(ui: NavigateUiState): String {
     val track = ui.track
-    val info = ui.info
     return when {
         track == null -> ui.routeName
-        ui.arrived -> "Route voltooid"
-        info == null -> "${track.knooppunten.size} knooppunten · ${formatDistance(track.length)}"
-        else -> "nog ${info.remainingNodes} ${if (info.remainingNodes == 1) "knooppunt" else "knooppunten"} · " +
-            formatDistance(info.remainingDistance)
+        ui.arrived -> stringResource(R.string.nav_completed)
+        else -> {
+            val count = track.knooppunten.size
+            stringResource(R.string.nav_summary, pluralStringResource(R.plurals.junction_count, count, count), formatDistance(track.length))
+        }
     }
 }
 
-private fun closeLabel(ui: NavigateUiState) = if (ui.arrived || ui.track == null) "Sluiten" else "Stoppen"
+@Composable
+private fun closeLabel(ui: NavigateUiState) = if (ui.arrived || ui.track == null) stringResource(R.string.close) else stringResource(R.string.stop)
 
 private fun currentSpeed(trip: TripStats) = if (trip.finished) "–" else trip.speed?.let { formatSpeed(it) } ?: "–"
 
@@ -791,9 +843,9 @@ private fun NodeStrip(track: RouteTrack, next: Int, onShow: (Int) -> Unit) {
             for (i in nodes.indices) {
                 val ref = nodes[i].ref
                 val label = when {
-                    i < next -> "Knooppunt $ref, gehad"
-                    i == next -> "Volgende knooppunt $ref"
-                    else -> "Knooppunt $ref"
+                    i < next -> stringResource(R.string.strip_passed, ref)
+                    i == next -> stringResource(R.string.strip_next, ref)
+                    else -> stringResource(R.string.junction_ref, ref)
                 }
                 StripSlot(label, onClick = { onShow(i) }) {
                     when {
@@ -817,7 +869,7 @@ private fun NodeStrip(track: RouteTrack, next: Int, onShow: (Int) -> Unit) {
 private fun StripSlot(label: String, onClick: () -> Unit, content: @Composable () -> Unit) {
     Box(
         Modifier.size(STRIP_TOUCH).clip(CircleShape)
-            .clickable(onClickLabel = "Toon op de kaart", onClick = onClick)
+            .clickable(onClickLabel = stringResource(R.string.strip_show), onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) { content() }
@@ -830,9 +882,9 @@ private fun TripTiles(trip: TripStats) {
     else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val tileModifier = Modifier.weight(1f).background(tile, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 10.dp)
-        TripValue("Afgelegd", formatDistance(trip.distance), tileModifier)
-        TripValue("Snelheid", currentSpeed(trip), tileModifier)
-        TripValue("Gemiddeld", trip.averageSpeed?.let { formatSpeed(it, decimals = 1) } ?: "–", tileModifier)
+        TripValue(stringResource(R.string.trip_distance), formatDistance(trip.distance), tileModifier)
+        TripValue(stringResource(R.string.trip_speed), currentSpeed(trip), tileModifier)
+        TripValue(stringResource(R.string.trip_average), trip.averageSpeed?.let { formatSpeed(it, decimals = 1) } ?: "–", tileModifier)
     }
 }
 
@@ -850,6 +902,8 @@ private val PASSED_GREY = Color(0xFF9AA59F) // = NavigationLayers.GREY
 private val STRIP_GAP = 12.dp
 /** Breedte van de vervaagde rand aan een kant van de rij waar nog meer knooppunten zijn. */
 private val STRIP_FADE = 28.dp
+/** Zo vaak schuift de aankomsttijd mee met de klok. */
+private const val CLOCK_TICK_MS = 5_000L
 /** Hoogte en breedte van het aantikvlak per knooppunt in de rij. */
 private val STRIP_TOUCH = 44.dp
 /** Zo ver slepen klapt het paneel bij loslaten in of uit. */
@@ -868,7 +922,7 @@ private fun DirectionBadge(
     size: Dp,
     fill: Color,
     arrowColor: Color,
-    description: String = "Richting naar de route",
+    description: String = stringResource(R.string.nav_direction_to_route),
 ) {
     Box(
         Modifier.size(size).background(fill, CircleShape).semantics { contentDescription = description },
@@ -905,22 +959,19 @@ private fun PermissionExplanation(needsLocation: Boolean, onContinue: () -> Unit
     val notifications = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (needsLocation) "Je locatie gebruiken" else "Meldingen tonen") },
+        title = { Text(if (needsLocation) stringResource(R.string.permission_location_title) else stringResource(R.string.permission_notifications_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (needsLocation) {
-                    Text("Om je langs de route te leiden moet de app weten waar je bent.")
+                    Text(stringResource(R.string.permission_location_text))
                 }
                 if (notifications) {
-                    Text(
-                        "Met een melding loopt de navigatie door als je scherm uitgaat of als je even een andere " +
-                            "app gebruikt. In de melding staat het volgende knooppunt.",
-                    )
+                    Text(stringResource(R.string.permission_notifications_text))
                 }
-                Text("Android vraagt je hierna om toestemming.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.permission_next), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
-        confirmButton = { TextButton(onClick = onContinue) { Text("Doorgaan") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Niet nu") } },
+        confirmButton = { TextButton(onClick = onContinue) { Text(stringResource(R.string.permission_continue)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.permission_not_now)) } },
     )
 }

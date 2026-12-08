@@ -156,6 +156,9 @@ ALLOW = ["Allow", "ALLOW", "Toestaan"]
 
 # ---- 0. installeren
 sh("install", "-r", f"{PROJ}/app/build/outputs/apk/debug/app-debug.apk", timeout=300)
+# De controles zijn op Nederlandse tekst; de emulator zelf staat in het Engels.
+if API >= 33:
+    sh("shell", "cmd", "locale", "set-app-locales", "io.github.wolfraam.knooppunten", "--locales", "nl-NL")
 for k in ["window_animation_scale", "transition_animation_scale", "animator_duration_scale"]:
     sh("shell", "settings", "put", "global", k, "0")
 sh("shell", "settings", "put", "system", "screen_off_timeout", "1800000")

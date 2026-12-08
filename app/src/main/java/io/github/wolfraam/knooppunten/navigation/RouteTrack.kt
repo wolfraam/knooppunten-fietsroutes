@@ -1,8 +1,8 @@
 package io.github.wolfraam.knooppunten.navigation
 
+import io.github.wolfraam.knooppunten.Language
 import io.github.wolfraam.knooppunten.data.Knooppunt
 import io.github.wolfraam.knooppunten.data.KnooppuntNetwork
-import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -450,14 +450,12 @@ class RouteProgress(val track: RouteTrack) {
     }
 }
 
-private val DUTCH = Locale.forLanguageTag("nl-NL")
-
-/** "80 m", "450 m", "1,2 km", "23,4 km", "124 km". */
-fun formatDistance(meters: Double): String {
+/** "80 m", "450 m", "1,2 km", "23,4 km", "124 km" (Engels: "1.2 km"). */
+fun formatDistance(meters: Double, language: Language = Language.current): String {
     val rounded = (meters / 10.0).roundToInt() * 10
     return when {
         rounded < 1000 -> "$rounded m"
-        meters < 100_000 -> String.format(DUTCH, "%.1f km", meters / 1000.0)
+        meters < 100_000 -> String.format(language.locale, "%.1f km", meters / 1000.0)
         else -> "${(meters / 1000.0).roundToInt()} km"
     }
 }

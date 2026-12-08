@@ -1,15 +1,18 @@
 package io.github.wolfraam.knooppunten.data
 
+import io.github.wolfraam.knooppunten.Language
 import java.text.Normalizer
 import kotlin.math.cos
 
-enum class PlaceKind(val label: String) {
-    CITY("Stad"),
-    TOWN("Plaats"),
-    VILLAGE("Dorp"),
-    HAMLET("Buurtschap"),
+enum class PlaceKind(private val dutch: String, private val english: String) {
+    CITY("Stad", "City"),
+    TOWN("Plaats", "Town"),
+    VILLAGE("Dorp", "Village"),
+    HAMLET("Buurtschap", "Hamlet"),
     /** Wijk van een stad of dorp ([Place.city]), zoals Lunetten in Utrecht. */
-    DISTRICT("Wijk"),
+    DISTRICT("Wijk", "District");
+
+    fun label(language: Language = Language.current): String = if (language == Language.DUTCH) dutch else english
 }
 
 /** Een plaats uit de meegeleverde lijst (assets/plaatsen.tsv, gemaakt door tools/generate_plaatsen.py). */
@@ -25,7 +28,11 @@ data class Place(
     val city: String? = null,
 ) {
     /** "Stad", "Dorp", of bij een wijk "Wijk in Utrecht". */
-    val kindLabel: String get() = if (kind == PlaceKind.DISTRICT && !city.isNullOrEmpty()) "Wijk in $city" else kind.label
+    fun kindLabel(language: Language = Language.current): String = when {
+        kind != PlaceKind.DISTRICT || city.isNullOrEmpty() -> kind.label(language)
+        language == Language.DUTCH -> "Wijk in $city"
+        else -> "District of $city"
+    }
 }
 
 /**

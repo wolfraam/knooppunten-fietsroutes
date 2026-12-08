@@ -11,6 +11,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import io.github.wolfraam.knooppunten.R
+import io.github.wolfraam.knooppunten.UiText
 import io.github.wolfraam.knooppunten.data.AppSettings
 import io.github.wolfraam.knooppunten.data.Knooppunt
 import io.github.wolfraam.knooppunten.data.KnooppuntNetwork
@@ -34,7 +36,7 @@ data class EditNodesUiState(
     val network: KnooppuntNetwork? = null,
     val edit: EditState = EditState(),
     /** Eenmalige melding (snackbar); wordt gewist met [EditNodesViewModel.messageShown]. */
-    val message: String? = null,
+    val message: UiText? = null,
     val search: PlaceSearchState = PlaceSearchState(),
     /** Speld op de laatst gekozen plaats; blijft tot een nieuwe zoekopdracht, een tik erop of het sluiten van het scherm. */
     val pin: PinRequest? = null,
@@ -132,27 +134,29 @@ class EditNodesViewModel(
             is AddResult.Added -> {
                 apply(result.state)
                 val message = when {
-                    result.unreachable -> "Geen verbinding over het netwerk naar ${k.ref}"
-                    place != null -> "${k.ref} ingevoegd $place"
-                    result.filled == 1 -> "1 tussenliggend knooppunt ingevuld"
-                    result.filled > 1 -> "${result.filled} tussenliggende knooppunten ingevuld"
+                    result.unreachable -> UiText { it.getString(R.string.message_unreachable, k.ref) }
+                    place != null -> UiText { it.getString(R.string.message_inserted, k.ref, place.resolve(it)) }
+                    result.filled > 0 -> UiText { it.getQuantityString(R.plurals.message_filled, result.filled, result.filled) }
                     else -> null
                 }
                 if (message != null) _state.update { it.copy(message = message) }
             }
-            AddResult.SameAsNeighbour -> _state.update { it.copy(message = "Knooppunt ${k.ref} staat al direct voor of na deze plek") }
+            AddResult.SameAsNeighbour -> {
+                val message = UiText { it.getString(R.string.message_same_neighbour, k.ref) }
+                _state.update { it.copy(message = message) }
+            }
         }
     }
 
     /** Waar tussengevoegd wordt, als tekst: "tussen 12 en 45" of "vóór 12". */
-    fun insertPlace(edit: EditState): String {
-        val before = edit.anchorBefore
-        val after = edit.anchorAfter
+    fun insertPlace(edit: EditState): UiText {
+        val before = edit.anchorBefore?.let(::refOf)
+        val after = edit.anchorAfter?.let(::refOf)
         return when {
-            before != null && after != null -> "tussen ${refOf(before)} en ${refOf(after)}"
-            after != null -> "vóór ${refOf(after)}"
-            before != null -> "na ${refOf(before)}"
-            else -> "als eerste"
+            before != null && after != null -> UiText { it.getString(R.string.place_between, before, after) }
+            after != null -> UiText { it.getString(R.string.place_before, after) }
+            before != null -> UiText { it.getString(R.string.place_after, before) }
+            else -> UiText { it.getString(R.string.place_first) }
         }
     }
 
@@ -234,10 +238,10 @@ class EditNodesViewModel(
 
     /** "Hilversum – Baarn" voor de route [points]; "Nieuwe route" zolang er geen twee punten zijn. */
     private suspend fun autoNameFor(points: List<Long>): String {
-        val network = _state.value.network ?: return RouteNames.NEW
+        val network = _state.value.network ?: return RouteNames.new()
         val first = points.firstOrNull()?.let { network[it] }
         val last = points.lastOrNull()?.let { network[it] }
-        if (points.size < 2 || first == null || last == null) return RouteNames.NEW
+        if (points.size < 2 || first == null || last == null) return RouteNames.new()
         return RouteNames.name(plaatsen.index(), first.lat to first.lon, last.lat to last.lon, first.ref, last.ref)
     }
 

@@ -66,6 +66,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -91,6 +93,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import io.github.wolfraam.knooppunten.Language
 import io.github.wolfraam.knooppunten.R
 import io.github.wolfraam.knooppunten.app
 import io.github.wolfraam.knooppunten.data.KnooppuntRepository
@@ -111,7 +114,6 @@ import io.github.wolfraam.knooppunten.ui.theme.OnOrangeContainer
 import io.github.wolfraam.knooppunten.ui.theme.Orange
 import io.github.wolfraam.knooppunten.ui.theme.OrangeContainer
 import io.github.wolfraam.knooppunten.ui.theme.TimelineLine
-import java.util.Locale
 
 /** Een knooppunt op de route; [along] in meters vanaf de start, null zolang het netwerk laadt. */
 data class RouteStop(val ref: String, val along: Double?)
@@ -237,7 +239,7 @@ fun RouteDetailScreen(
                                 IconButton(onClick = { renaming = true }) {
                                     Icon(
                                         painterResource(R.drawable.ic_edit),
-                                        contentDescription = "Naam wijzigen",
+                                        contentDescription = stringResource(R.string.rename),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(20.dp),
                                     )
@@ -250,11 +252,11 @@ fun RouteDetailScreen(
                                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp).height(56.dp),
                             ) {
                                 Icon(painterResource(R.drawable.ic_navigation), contentDescription = null, modifier = Modifier.size(20.dp))
-                                Text("Navigeren", modifier = Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleMedium)
+                                Text(stringResource(R.string.navigate), modifier = Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleMedium)
                             }
                             if (r.refs.size < 2) {
                                 Text(
-                                    "Voeg minstens twee knooppunten toe om te kunnen navigeren.",
+                                    stringResource(R.string.navigate_needs_two),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(top = 8.dp),
@@ -281,24 +283,24 @@ fun RouteDetailScreen(
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                                 ExpandableRow(
                                     icon = R.drawable.ic_share,
-                                    title = "GPX-bestand",
-                                    subtitle = "Opslaan of delen, voor Garmin of Komoot",
+                                    title = stringResource(R.string.gpx_file),
+                                    subtitle = stringResource(R.string.gpx_subtitle),
                                     expanded = gpxOpen,
                                     onToggle = { gpxOpen = !gpxOpen },
                                 ) {
                                     Text(
-                                        "Het traject en de knooppunten, voor bijvoorbeeld een fietscomputer, Garmin of Komoot.",
+                                        stringResource(R.string.gpx_text),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                     Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         OutlinedButton(onClick = { gpx.save(r.id) }, modifier = Modifier.weight(1f)) {
                                             Icon(painterResource(R.drawable.ic_download), contentDescription = null, modifier = Modifier.size(18.dp))
-                                            Text("Opslaan", modifier = Modifier.padding(start = 8.dp))
+                                            Text(stringResource(R.string.save), modifier = Modifier.padding(start = 8.dp))
                                         }
                                         OutlinedButton(onClick = { gpx.share(r.id) }, modifier = Modifier.weight(1f)) {
                                             Icon(painterResource(R.drawable.ic_share), contentDescription = null, modifier = Modifier.size(18.dp))
-                                            Text("Delen", modifier = Modifier.padding(start = 8.dp))
+                                            Text(stringResource(R.string.share), modifier = Modifier.padding(start = 8.dp))
                                         }
                                     }
                                 }
@@ -334,7 +336,7 @@ fun RouteDetailScreen(
             modifier = Modifier.statusBarsPadding().padding(12.dp),
         ) {
             IconButton(onClick = onBack) {
-                Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Terug")
+                Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back))
             }
         }
     }
@@ -351,14 +353,14 @@ fun RouteDetailScreen(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Route verwijderen?") },
-            text = { Text("\"${route?.name.orEmpty()}\" wordt definitief verwijderd.") },
+            title = { Text(stringResource(R.string.delete_route_title)) },
+            text = { Text(stringResource(R.string.delete_route_text, route?.name.orEmpty())) },
             confirmButton = {
                 TextButton(onClick = { confirmDelete = false; viewModel.delete(onBack) }) {
-                    Text("Verwijderen", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
                 }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Annuleren") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }
@@ -367,11 +369,8 @@ fun RouteDetailScreen(
 @Composable
 private fun RouteStats(route: RouteDetail, map: OfflineMap?, state: OfflineState) {
     val count = route.stops.size
-    val nodes = when (count) {
-        0 -> "Nog geen knooppunten"
-        1 -> "1 knooppunt"
-        else -> "$count knooppunten"
-    }
+    val nodes = if (count == 0) stringResource(R.string.no_junctions_yet)
+    else pluralStringResource(R.plurals.junction_count, count, count)
     Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             listOfNotNull(route.length?.let(::formatDistance), nodes).joinToString(" · "),
@@ -387,14 +386,14 @@ private fun RouteStats(route: RouteDetail, map: OfflineMap?, state: OfflineState
 private fun OfflineChip(map: OfflineMap?, state: OfflineState) {
     val scheme = MaterialTheme.colorScheme
     val (label, container, content) = when (state) {
-        OfflineState.NONE -> Triple("Niet offline", Color.Transparent, scheme.onSurfaceVariant)
+        OfflineState.NONE -> Triple(stringResource(R.string.offline_chip_none), Color.Transparent, scheme.onSurfaceVariant)
         OfflineState.DOWNLOADING -> Triple(
-            if (map?.waiting == true) "Wacht op internet" else "Downloaden ${((map?.progress ?: 0f) * 100).toInt()}%",
+            if (map?.waiting == true) stringResource(R.string.offline_chip_waiting) else stringResource(R.string.offline_chip_downloading, ((map?.progress ?: 0f) * 100).toInt()),
             scheme.primaryContainer,
             scheme.onPrimaryContainer,
         )
-        OfflineState.READY -> Triple("Offline", scheme.primaryContainer, scheme.onPrimaryContainer)
-        OfflineState.OUTDATED -> Triple("Kaart verouderd", OrangeContainer, OnOrangeContainer)
+        OfflineState.READY -> Triple(stringResource(R.string.offline_chip_ready), scheme.primaryContainer, scheme.onPrimaryContainer)
+        OfflineState.OUTDATED -> Triple(stringResource(R.string.offline_chip_outdated), OrangeContainer, OnOrangeContainer)
     }
     Surface(
         shape = RoundedCornerShape(6.dp),
@@ -428,25 +427,25 @@ private fun NodesCard(
         Column(Modifier.animateContentSize()) {
             if (stops.isEmpty()) {
                 Text(
-                    "Knooppunten",
+                    stringResource(R.string.junctions),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp),
                 )
                 Text(
-                    "Deze route heeft nog geen knooppunten.",
+                    stringResource(R.string.route_without_junctions),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
                 )
             } else {
-                val toggleLabel = if (expanded) "Knooppunten inklappen" else "Alle knooppunten tonen"
+                val toggleLabel = if (expanded) stringResource(R.string.junctions_collapse) else stringResource(R.string.junctions_show_all)
                 Row(
                     Modifier.fillMaxWidth()
                         .clickable(onClickLabel = toggleLabel, onClick = onToggle)
                         .padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Knooppunten", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.junctions), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     Text(
                         listOfNotNull("${stops.size}", length?.let(::formatDistance)).joinToString(" · "),
                         style = MaterialTheme.typography.bodyMedium,
@@ -465,7 +464,7 @@ private fun NodesCard(
                 colors = greenTonal(),
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
             ) {
-                Text("Knooppunten bewerken")
+                Text(stringResource(R.string.edit_junctions))
             }
         }
     }
@@ -484,12 +483,11 @@ private fun NodeSummary(stops: List<RouteStop>, modifier: Modifier = Modifier) {
         } else {
             stops.take(head).map { it.ref } + null + stops.takeLast(tail).map { it.ref }
         }
+        val description = stringResource(R.string.junctions_list, stops.joinToString(", ") { it.ref })
         Row(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.clearAndSetSemantics {
-                contentDescription = "Knooppunten " + stops.joinToString(", ") { it.ref }
-            },
+            modifier = Modifier.clearAndSetSemantics { contentDescription = description },
         ) {
             items.forEachIndexed { i, ref ->
                 if (i > 0) {
@@ -534,8 +532,8 @@ private fun NodeTimeline(stops: List<RouteStop>) {
                 }
                 Text(
                     when {
-                        i == 0 -> "Start"
-                        last -> "Einde"
+                        i == 0 -> stringResource(R.string.start)
+                        last -> stringResource(R.string.end)
                         else -> ""
                     },
                     style = MaterialTheme.typography.bodyMedium,
@@ -549,10 +547,8 @@ private fun NodeTimeline(stops: List<RouteStop>) {
     }
 }
 
-private val DUTCH: Locale = Locale.forLanguageTag("nl-NL")
-
 /** Afstand vanaf de start, altijd in km met één decimaal ("0,0 km", "12,3 km"), zodat de kolom recht blijft. */
-private fun formatKm(meters: Double): String = String.format(DUTCH, "%.1f km", meters / 1000.0)
+private fun formatKm(meters: Double): String = String.format(Language.current.locale, "%.1f km", meters / 1000.0)
 
 /** Tonale knop in het groen van de app (het thema heeft geen eigen secondaryContainer). */
 @Composable
@@ -593,7 +589,7 @@ private fun ExpandableRow(
     Column(Modifier.fillMaxWidth().animateContentSize()) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 68.dp)
-                .clickable(onClickLabel = if (expanded) "Inklappen" else "Uitklappen", onClick = onToggle)
+                .clickable(onClickLabel = if (expanded) stringResource(R.string.collapse) else stringResource(R.string.expand), onClick = onToggle)
                 .padding(vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -634,18 +630,19 @@ private fun OfflineMapRow(
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val progress = map?.progress ?: 0f
     val subtitle = when (state) {
-        OfflineState.NONE -> "Nog niet gedownload" + (estimate?.let { " · ongeveer ${formatMegabytes(it)}" } ?: "")
+        OfflineState.NONE -> estimate?.let { stringResource(R.string.offline_none_size, formatMegabytes(it)) }
+            ?: stringResource(R.string.offline_none)
         OfflineState.DOWNLOADING -> when {
-            map?.waiting == true -> "Wacht op internet… ${(progress * 100).toInt()}%"
-            (map?.requiredResources ?: 0) <= 0 -> "Voorbereiden…"
-            else -> "Downloaden… ${(progress * 100).toInt()}%"
+            map?.waiting == true -> stringResource(R.string.offline_waiting, (progress * 100).toInt())
+            (map?.requiredResources ?: 0) <= 0 -> stringResource(R.string.offline_preparing)
+            else -> stringResource(R.string.offline_downloading, (progress * 100).toInt())
         }
-        OfflineState.READY -> "Op je telefoon · ${formatMegabytes(map?.completedBytes ?: 0)}"
-        OfflineState.OUTDATED -> "Route gewijzigd, bijwerken aanbevolen"
+        OfflineState.READY -> stringResource(R.string.offline_ready, formatMegabytes(map?.completedBytes ?: 0))
+        OfflineState.OUTDATED -> stringResource(R.string.offline_outdated)
     }
     ExpandableRow(
         icon = R.drawable.ic_map,
-        title = "Offline kaart",
+        title = stringResource(R.string.offline_map),
         subtitle = subtitle,
         subtitleColor = if (state == OfflineState.OUTDATED) Orange else muted,
         expanded = expanded,
@@ -654,14 +651,14 @@ private fun OfflineMapRow(
         when (state) {
             OfflineState.NONE -> {
                 Text(
-                    "Download de kaart langs de route (1 km aan weerszijden), dan heb je onderweg geen internet nodig." +
-                        (estimate?.let { " Ongeveer ${formatMegabytes(it)}." } ?: ""),
+                    stringResource(R.string.offline_none_text) +
+                        (estimate?.let { " " + stringResource(R.string.offline_about_size, formatMegabytes(it)) } ?: ""),
                     style = MaterialTheme.typography.bodyMedium,
                     color = muted,
                 )
                 FilledTonalButton(onClick = onDownload, colors = greenTonal(), modifier = Modifier.padding(top = 12.dp)) {
                     Icon(painterResource(R.drawable.ic_download), contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text("Kaart downloaden", modifier = Modifier.padding(start = 8.dp))
+                    Text(stringResource(R.string.offline_download), modifier = Modifier.padding(start = 8.dp))
                 }
             }
             OfflineState.DOWNLOADING -> {
@@ -672,22 +669,22 @@ private fun OfflineMapRow(
                 }
                 map?.takeIf { it.requiredResources > 0 && !it.waiting }?.let {
                     Text(
-                        "${formatMegabytes(it.completedBytes)} binnen",
+                        stringResource(R.string.offline_received, formatMegabytes(it.completedBytes)),
                         style = MaterialTheme.typography.bodyMedium,
                         color = muted,
                         modifier = Modifier.padding(top = 8.dp),
                     )
                 }
                 OutlinedButton(onClick = onDelete, modifier = Modifier.padding(top = 12.dp)) {
-                    Text("Stoppen")
+                    Text(stringResource(R.string.stop))
                 }
             }
             OfflineState.READY, OfflineState.OUTDATED -> {
                 Text(
                     if (state == OfflineState.READY) {
-                        "De kaart langs de route (1 km aan weerszijden) staat op je telefoon; onderweg is geen internet nodig."
+                        stringResource(R.string.offline_ready_text)
                     } else {
-                        "De route is gewijzigd; de kaart dekt de nieuwe route misschien niet helemaal."
+                        stringResource(R.string.offline_outdated_text)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = muted,
@@ -696,11 +693,11 @@ private fun OfflineMapRow(
                     if (state == OfflineState.OUTDATED) {
                         FilledTonalButton(onClick = onDownload, colors = greenTonal()) {
                             Icon(painterResource(R.drawable.ic_sync), contentDescription = null, modifier = Modifier.size(18.dp))
-                            Text("Bijwerken", modifier = Modifier.padding(start = 8.dp))
+                            Text(stringResource(R.string.update), modifier = Modifier.padding(start = 8.dp))
                         }
                     }
                     OutlinedButton(onClick = onDelete) {
-                        Text("Verwijderen")
+                        Text(stringResource(R.string.delete))
                     }
                 }
             }
@@ -719,7 +716,7 @@ private fun DeleteRow(onClick: () -> Unit) {
             Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = error, modifier = Modifier.size(20.dp))
         }
         Text(
-            "Route verwijderen",
+            stringResource(R.string.delete_route),
             style = MaterialTheme.typography.titleSmall,
             color = error,
             modifier = Modifier.padding(start = 14.dp),
@@ -736,13 +733,12 @@ private fun RenameDialog(current: String, autoName: Boolean, onSave: (String) ->
     val valid = text.text.isNotBlank()
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Naam van de route") },
+        title = { Text(stringResource(R.string.route_name)) },
         text = {
             Column {
                 if (autoName) {
                     Text(
-                        "Nu gekozen op basis van start en einde; die naam past zich aan als je de route wijzigt. " +
-                            "Een eigen naam blijft staan.",
+                        stringResource(R.string.route_name_auto),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 12.dp),
@@ -753,15 +749,15 @@ private fun RenameDialog(current: String, autoName: Boolean, onSave: (String) ->
                     onValueChange = { text = it },
                     singleLine = true,
                     isError = !valid,
-                    supportingText = { if (!valid) Text("Vul een naam in") },
+                    supportingText = { if (!valid) Text(stringResource(R.string.route_name_empty)) },
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { if (valid) onSave(text.text) }),
                     modifier = Modifier.fillMaxWidth().focusRequester(focus),
                 )
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(text.text) }, enabled = valid) { Text("Opslaan") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Annuleren") } },
+        confirmButton = { TextButton(onClick = { onSave(text.text) }, enabled = valid) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -777,7 +773,7 @@ private fun RouteMap(route: RouteDetail, onClick: () -> Unit) {
     BoxWithConstraints(
         Modifier.fillMaxWidth().height(MAP_HEIGHT)
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .clickable(onClickLabel = "Knooppunten bewerken", onClick = onClick),
+            .clickable(onClickLabel = stringResource(R.string.edit_junctions), onClick = onClick),
     ) {
         val w = with(density) { maxWidth.roundToPx() }
         val h = with(density) { MAP_HEIGHT.roundToPx() }
@@ -791,12 +787,12 @@ private fun RouteMap(route: RouteDetail, onClick: () -> Unit) {
             }
         }
         image?.let {
-            Image(it, contentDescription = "Kaart van de route", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            Image(it, contentDescription = stringResource(R.string.route_map), contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             MapAttribution(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = SHEET_OVERLAP + 12.dp))
         }
         if (track == null && route.refs.size < 2) {
             Text(
-                "Nog geen route. Tik om knooppunten te kiezen.",
+                stringResource(R.string.route_map_empty),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.align(Alignment.Center).padding(16.dp),
@@ -816,7 +812,7 @@ private fun RouteMap(route: RouteDetail, onClick: () -> Unit) {
                     modifier = Modifier.size(16.dp),
                     tint = MaterialTheme.colorScheme.primary,
                 )
-                Text("Route bewerken", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 6.dp))
+                Text(stringResource(R.string.edit_route), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 6.dp))
             }
         }
     }

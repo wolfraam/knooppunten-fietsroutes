@@ -538,4 +538,30 @@ class VoiceGuideTest {
         assertEquals("3 kilometer", spokenDistance(2_990.0))
         assertEquals("12 kilometer", spokenDistance(12_300.0))
     }
+
+    @Test
+    fun speaksEnglish() {
+        val en = Language.ENGLISH
+        val g = VoiceGuide(language = { en })
+        assertEquals(listOf("Cycle to junction 20, 1 kilometre."), g.update(on(0.0, left)))
+        assertEquals(listOf("In 300 metres, junction 20, turn left there to 50."), g.update(on(720.0, left)))
+        assertEquals(listOf("At junction 20, turn left."), g.update(on(950.0, left)))
+        assertEquals(listOf("Junction 20. Now to junction 50, 1 kilometre."), g.update(on(1020.0, left)))
+        assertEquals(listOf("In 250 metres, junction 50, the end of the route."), g.update(on(1750.0, left)))
+        val arrived = on(1995.0, left).copy(arrived = true, ridden = 1995.0)
+        assertEquals(listOf("You've arrived! You cycled 2 kilometres."), g.update(arrived))
+        assertEquals("1.2 kilometres", spokenDistance(1_240.0, en))
+        assertEquals("ahead on your right", relativeDirection(45f, en))
+        assertEquals("to the southeast", compassDirection(140f, en))
+    }
+
+    @Test
+    fun speaksEnglishOffTheRoute() {
+        val g = VoiceGuide(language = { Language.ENGLISH })
+        g.update(on(100.0))
+        assertEquals(
+            listOf("You've left the route. The route is 300 metres to the north."),
+            g.update(off(200.0, 300.0)),
+        )
+    }
 }

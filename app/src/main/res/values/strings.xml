@@ -1,6 +1,308 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Knooppunten</string>
+    <!-- Algemeen -->
+    <!-- Welke van de twee vertalingen Android gekozen heeft (zie Language.kt) -->
+    <string name="language_code">en</string>
+    <string name="app_name">Junctions</string>
     <!-- Volledige naam, zoals in de Play Store -->
-    <string name="app_title">Knooppunten Fietsroutes</string>
+    <string name="app_title">Dutch Cycle Junctions</string>
+    <string name="back">Back</string>
+    <string name="close">Close</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="stop">Stop</string>
+    <string name="download">Download</string>
+    <string name="update">Update</string>
+    <string name="expand">Expand</string>
+    <string name="collapse">Collapse</string>
+    <string name="settings">Settings</string>
+    <string name="start">Start</string>
+    <string name="end">End</string>
+    <string name="navigate">Navigate</string>
+    <string name="junctions">Junctions</string>
+    <string name="junction_ref">Junction %1$s</string>
+    <plurals name="junction_count">
+        <item quantity="one">%1$d junction</item>
+        <item quantity="other">%1$d junctions</item>
+    </plurals>
+    <string name="no_junctions_yet">No junctions yet</string>
+    <string name="route_without_junctions">This route has no junctions yet.</string>
+    <string name="edit_junctions">Edit junctions</string>
+    <string name="adjust_route">Change route</string>
+    <string name="show_on_map">Show on map</string>
+    <string name="tap_junction">Tap a junction on the map</string>
+    <string name="searching_location">Finding your location…</string>
+    <string name="in_distance">in %1$s</string>
+    <string name="map_north_up">Map with north up</string>
+    <string name="offline_map">Offline map</string>
+
+    <!-- Mijn routes -->
+    <string name="my_routes">My routes</string>
+    <string name="new_route">New route</string>
+    <string name="welcome_title">Cycle from junction to junction</string>
+    <string name="welcome_text">Build a route from the numbered junctions of the Dutch cycle network, and let the app guide you along it.</string>
+    <string name="welcome_step1_title">Choose your start and destination</string>
+    <string name="welcome_step1_text">Tap them on the map. The app fills in the junctions in between.</string>
+    <string name="welcome_step2_title">Start navigating</string>
+    <string name="welcome_step2_text">You always see which junction you are cycling to and how far it is. If you like, a voice reads it out.</string>
+    <string name="welcome_step3_title">Follow the signs</string>
+    <string name="welcome_step3_text">Along the way, green signs point to the next number. If you leave the route, you see how to get back.</string>
+    <string name="create_first_route">Create your first route</string>
+
+    <!-- Route -->
+    <string name="rename">Change name</string>
+    <string name="navigate_needs_two">Add at least two junctions to navigate.</string>
+    <string name="gpx_file">GPX file</string>
+    <string name="gpx_subtitle">Save or share, for Garmin or Komoot</string>
+    <string name="gpx_text">The track and the junctions, for example for a bike computer, Garmin or Komoot.</string>
+    <string name="gpx_saved">GPX file saved</string>
+    <string name="gpx_save_failed">Saving failed</string>
+    <string name="gpx_share_title">Share route as GPX</string>
+    <string name="share">Share</string>
+    <string name="delete_route">Delete route</string>
+    <string name="delete_route_title">Delete route?</string>
+    <string name="delete_route_text">\"%1$s\" will be permanently deleted.</string>
+    <string name="junctions_collapse">Collapse junctions</string>
+    <string name="junctions_show_all">Show all junctions</string>
+    <string name="junctions_list">Junctions %1$s</string>
+    <string name="route_name">Route name</string>
+    <string name="route_name_auto">Currently based on the start and end; this name changes when you change the route. A name you choose yourself stays.</string>
+    <string name="route_name_empty">Enter a name</string>
+    <string name="route_map">Map of the route</string>
+    <string name="route_map_empty">No route yet. Tap to choose junctions.</string>
+    <string name="edit_route">Edit route</string>
+
+    <!-- Offline kaart -->
+    <string name="offline_chip_none">Not offline</string>
+    <string name="offline_chip_waiting">Waiting for internet</string>
+    <string name="offline_chip_downloading">Downloading %1$d%%</string>
+    <string name="offline_chip_ready">Offline</string>
+    <string name="offline_chip_outdated">Map outdated</string>
+    <string name="offline_none">Not downloaded yet</string>
+    <string name="offline_none_size">Not downloaded yet · about %1$s</string>
+    <string name="offline_waiting">Waiting for internet… %1$d%%</string>
+    <string name="offline_preparing">Preparing…</string>
+    <string name="offline_downloading">Downloading… %1$d%%</string>
+    <string name="offline_ready">On your phone · %1$s</string>
+    <string name="offline_outdated">Route changed, update recommended</string>
+    <string name="offline_none_text">Download the map along the route (1 km on either side), and you won\'t need internet on the way.</string>
+    <string name="offline_about_size">About %1$s.</string>
+    <string name="offline_download">Download map</string>
+    <string name="offline_received">%1$s received</string>
+    <string name="offline_ready_text">The map along the route (1 km on either side) is on your phone; you don\'t need internet on the way.</string>
+    <string name="offline_outdated_text">The route has changed; the map may not cover all of the new route.</string>
+    <string name="offline_badge_downloading">Downloading map: %1$d%%</string>
+    <string name="offline_badge_ready">Map available offline</string>
+    <string name="offline_badge_outdated">Offline map outdated</string>
+    <string name="offline_large_title">Large download</string>
+    <string name="offline_large_text">The map along this route is about %1$s. On mobile data, this can use a lot of your allowance.</string>
+    <string name="offline_ask_title">Map for on the way?</string>
+    <string name="offline_ask_update_title">Update map?</string>
+    <string name="offline_ask_text">With the map on your phone, you don\'t need internet on the way. About %1$s; the download continues while you navigate.</string>
+    <string name="offline_ask_update_text">The route has changed since you downloaded the map. Update it to have the whole route on your phone (about %1$s).</string>
+    <string name="offline_dont_ask">Don\'t ask again</string>
+    <string name="offline_without">Without map</string>
+
+    <!-- Knooppunten kiezen -->
+    <string name="navigation_continues">Navigation continues</string>
+    <string name="navigation_continues_saved">Navigation continues · saved</string>
+    <string name="saved_route">Saved · %1$s</string>
+    <string name="undo">Undo</string>
+    <string name="done">Done</string>
+    <string name="search_place">Search place</string>
+    <string name="to_my_location">Go to my location</string>
+    <string name="location_denied">Without location permission, the map can\'t show your position</string>
+    <string name="location_turn_on_map">Turn on location to see your position on the map</string>
+    <string name="location_no_junctions">There are no junctions near your location</string>
+    <string name="edit_title">Route · %1$s</string>
+    <string name="edit_hint_insert">Tap a junction on the map; it goes in the orange spot.</string>
+    <string name="edit_hint_start">Tap the junction where you start on the map.</string>
+    <string name="edit_hint_destination">Now tap your destination, or a junction you want to pass. The app fills in the junctions in between.</string>
+    <string name="edit_hint_more">New junctions are added at the end. Somewhere in between? Tap Insert.</string>
+    <string name="insert">Insert</string>
+    <string name="insert_at">Insert %1$s</string>
+    <string name="insert_before_start">Insert before the start</string>
+    <string name="place_between">between %1$s and %2$s</string>
+    <string name="place_before">before %1$s</string>
+    <string name="place_after">after %1$s</string>
+    <string name="place_first">as the first</string>
+    <string name="message_unreachable">No connection over the network to %1$s</string>
+    <string name="message_inserted">%1$s inserted %2$s</string>
+    <plurals name="message_filled">
+        <item quantity="one">%1$d junction in between filled in</item>
+        <item quantity="other">%1$d junctions in between filled in</item>
+    </plurals>
+    <string name="message_same_neighbour">Junction %1$s is already right before or after this spot</string>
+    <string name="banner_tap_start">Tap your first junction</string>
+    <string name="banner_search">Search for a place with the magnifying glass</string>
+    <string name="tap_to_zoom">Tap the map to zoom in there</string>
+    <string name="legend">Legend</string>
+    <string name="legend_show">Show legend</string>
+    <string name="legend_collapse">Collapse legend</string>
+    <string name="legend_junction">Junction</string>
+    <string name="legend_in_route">In your route</string>
+    <string name="legend_via">Via point</string>
+    <string name="legend_order">Order</string>
+    <string name="legend_anchor">You continue from here</string>
+    <string name="legend_connected">Directly connected</string>
+    <string name="list_larger">Larger list</string>
+    <string name="map_larger">Larger map</string>
+    <string name="split_handle">Divider between map and list</string>
+    <plurals name="slot_replaces">
+        <item quantity="one">%1$s · replaces via point %2$s</item>
+        <item quantity="other">%1$s · replaces via points %2$s</item>
+    </plurals>
+    <string name="slot_start">First junction</string>
+    <string name="slot_next">Next destination</string>
+    <string name="slot_next_text">Tap a junction on the map; what lies in between is added automatically</string>
+    <string name="next">Next</string>
+    <string name="next_distance">Next · %1$s</string>
+    <string name="next_ref_distance">Next %1$s · %2$s</string>
+    <string name="next_junction">Next junction</string>
+    <string name="remove_junction">Remove junction %1$s, step %2$d</string>
+    <plurals name="via_count">
+        <item quantity="one">%1$d via point</item>
+        <item quantity="other">%1$d via points</item>
+    </plurals>
+    <plurals name="via_list">
+        <item quantity="one">%1$d via point: %2$s</item>
+        <item quantity="other">%1$d via points: %2$s</item>
+    </plurals>
+    <string name="via_none">No via points</string>
+    <string name="via">Via</string>
+    <string name="you_are_here">You are here</string>
+
+    <!-- Plaats zoeken -->
+    <string name="search_intro">Where do you want to cycle?</string>
+    <string name="search_intro_text">Search for the place where you want to start. You will then see the junctions nearby.</string>
+    <string name="search_hint">Or type the name of a city, village or hamlet</string>
+    <string name="search_none">No place found for “%1$s”</string>
+    <string name="search_back">Back to the map</string>
+    <string name="search_clear">Clear search</string>
+    <string name="my_location">My location</string>
+    <string name="my_location_text">Start from where you are now</string>
+
+    <!-- Navigeren -->
+    <string name="map_heading_up">Map in cycling direction</string>
+    <string name="voice_turn_off">Turn voice off</string>
+    <string name="voice_turn_on">Turn voice on</string>
+    <string name="follow_position">Follow my position</string>
+    <string name="label_to">to</string>
+    <string name="label_then_to">then to</string>
+    <string name="label_then">then</string>
+    <string name="label_end">end</string>
+    <string name="nav_too_few">This route has too few junctions to navigate.</string>
+    <string name="nav_arrived">You\'ve arrived!</string>
+    <string name="nav_arrived_text">Junction %1$s · %2$s cycled</string>
+    <string name="nav_needs_location">Navigating needs your location.</string>
+    <string name="nav_allow">Give permission</string>
+    <string name="nav_turn_on_location">Turn on location to navigate.</string>
+    <string name="nav_route_direction">Direction of the route</string>
+    <string name="nav_direction_to_route">Direction to the route</string>
+    <string name="nav_turn_around">Turn around</string>
+    <string name="nav_wrong_way">you\'re going the wrong way</string>
+    <string name="nav_back_to_route">back to the route</string>
+    <string name="nav_to_start">to the start of the route</string>
+    <string name="nav_to_route">to the route</string>
+    <string name="nav_to_junction">to junction %1$s</string>
+    <string name="panel_collapse">Collapse panel</string>
+    <string name="panel_expand">Expand panel</string>
+    <string name="nav_completed">Route completed</string>
+    <string name="nav_summary">%1$s · %2$s</string>
+    <string name="nav_arrival">arrival · %1$s left</string>
+    <plurals name="nav_junctions_left">
+        <item quantity="one">%1$d junction to go</item>
+        <item quantity="other">%1$d junctions to go</item>
+    </plurals>
+    <string name="trip_to_go">To go</string>
+    <string name="trip_speed">Speed</string>
+    <string name="trip_distance">Distance</string>
+    <string name="trip_average">Average</string>
+    <string name="strip_passed">Junction %1$s, passed</string>
+    <string name="strip_next">Next junction %1$s</string>
+    <string name="strip_show">Show on the map</string>
+    <string name="permission_location_title">Using your location</string>
+    <string name="permission_notifications_title">Showing notifications</string>
+    <string name="permission_location_text">To guide you along the route, the app needs to know where you are.</string>
+    <string name="permission_notifications_text">A notification keeps navigation running when your screen turns off or you briefly use another app. It shows the next junction.</string>
+    <string name="permission_next">Android will now ask for your permission.</string>
+    <string name="permission_continue">Continue</string>
+    <string name="permission_not_now">Not now</string>
+
+    <!-- Melding tijdens het navigeren -->
+    <string name="notification_channel">Navigation</string>
+    <string name="notification_channel_text">The next junction while navigating</string>
+    <string name="notification_too_few">This route has too few junctions</string>
+    <string name="notification_arrived">%1$s cycled</string>
+    <string name="notification_location_off">Location is off</string>
+    <string name="notification_turn_on_location">Turn on location to navigate</string>
+    <string name="notification_wrong_way">You\'re going the wrong way</string>
+    <string name="notification_back_to_route">Back to the route · %1$s</string>
+    <string name="notification_to_route">To the route · %1$s</string>
+    <string name="notification_then_junction">then to junction %1$s</string>
+    <string name="notification_next">To %1$s · %2$s</string>
+    <string name="notification_after">then %1$s · %2$s to go</string>
+
+    <!-- Instellingen -->
+    <string name="mode_screen">On screen</string>
+    <string name="mode_screen_text">Map and directions on screen. The screen stays on.</string>
+    <string name="mode_screen_voice">Screen and voice</string>
+    <string name="mode_screen_voice_text">As above, and a voice reads out the directions.</string>
+    <string name="mode_voice">Voice only</string>
+    <string name="mode_voice_text">The screen can be off; a voice reads out the directions. Uses less battery.</string>
+    <string name="spoken_messages">Spoken messages</string>
+    <string name="offline_ask">Ask before navigating</string>
+    <string name="offline_ask_setting_text">If the map of the route is not on your phone yet: ask whether to download it.</string>
+    <string name="settings_notification_text">While navigating, a notification shows the next junction. This keeps navigation running when the screen turns off or you briefly use another app. You can stop in the app or with the button in the notification.</string>
+    <string name="about">About the app</string>
+    <string name="about_summary">Version, sources, privacy and licences</string>
+    <string name="say_next">Next junction</string>
+    <string name="say_next_text">At the start and after each junction: where you are cycling to now.</string>
+    <string name="say_warning">Advance notice</string>
+    <string name="say_warning_text">Before a junction: which junction, which way you go there (left, right, straight on) and where you go next.</string>
+    <string name="say_off_route">Off the route</string>
+    <string name="say_off_route_text">When you leave the route (once): where the route is, for example \"300 metres ahead on your right\". And when you are back on it.</string>
+    <string name="say_wrong_way">Wrong way</string>
+    <string name="say_wrong_way_text">When you cycle the route in the wrong direction.</string>
+    <string name="say_distance">Remaining distance</string>
+    <string name="say_distance_text">How far it is to the end: \"%1$d km to go\", \"%2$d km to go\", \"%3$d km to go\".</string>
+    <string name="say_arrival">Arrival</string>
+    <string name="say_arrival_text">At the end, with the distance you cycled.</string>
+    <string name="choice_distance">Every how many kilometres</string>
+    <string name="choice_repeat">Repeat while you are off the route</string>
+    <string name="choice_repeat_never">Never</string>
+    <string name="choice_warning">How far before the junction (choose one or more)</string>
+    <string name="voice_missing">No English voice is installed. Install one in the speech settings of your phone.</string>
+    <string name="voice_install">Install English voice</string>
+    <string name="voice_install_failed">Could not open the speech settings. Look in Settings › System › Languages › Text-to-speech.</string>
+    <string name="voice_unavailable">This phone has no text-to-speech. You can install Speech Services by Google, for example.</string>
+    <string name="voice_test">Test voice</string>
+
+    <!-- Over de app -->
+    <string name="about_version">Version %1$s</string>
+    <string name="about_text">Create and cycle routes along the numbered cycle junctions of the Netherlands.</string>
+    <string name="sources">Sources</string>
+    <string name="sources_show">Show sources</string>
+    <string name="source_osm_title">Junctions and place names</string>
+    <string name="source_osm_text">© OpenStreetMap contributors. The junctions, connections and place names in the app are derived from OpenStreetMap and available under the Open Database License (ODbL).</string>
+    <string name="source_osm_link">OpenStreetMap copyright and licence</string>
+    <string name="source_osm_fix">Seen a mistake? Improve the map</string>
+    <string name="source_map_title">Background map</string>
+    <string name="source_map_text">BRT-Achtergrondkaart, © Kadaster, via PDOK, under the CC BY 4.0 licence. The colours have been changed and the tiles are clipped for display.</string>
+    <string name="source_map_link">BRT-Achtergrondkaart at PDOK</string>
+    <string name="source_map_license">CC BY 4.0 licence</string>
+    <string name="source_map_license_url">https://creativecommons.org/licenses/by/4.0/deed.en</string>
+    <string name="map_attribution">© Kadaster · Junctions © OpenStreetMap contributors</string>
+    <string name="sources_osm_short">Junctions and place names © OpenStreetMap contributors, available under the Open Database License (ODbL).</string>
+    <string name="sources_osm_link_short">OpenStreetMap copyright</string>
+    <string name="sources_map_short">Background map: BRT-Achtergrondkaart © Kadaster, via PDOK, under CC BY 4.0; colours changed.</string>
+    <string name="privacy">Privacy</string>
+    <string name="privacy_text">%1$s does not collect any data about you. There is no account, no advertising, and no statistics or crash reports are sent to the makers.\n\n• Your routes and settings are only on your phone, and in your phone\'s backup if you have that turned on.\n• Your location is only used on the map and while navigating. It does not leave your phone.\n• The map is fetched from PDOK (Kadaster, the Dutch land registry). As with any website, PDOK sees your IP address and which parts of the map you request.\n• A route is only shared as a GPX file if you choose to, with the app you choose.</string>
+    <string name="software">Software</string>
+    <string name="licenses">Open source licences</string>
+    <string name="licenses_text">The libraries used to make the app, with their licences.</string>
+    <string name="license_unknown">Licence unknown</string>
+    <string name="license_maplibre">MapLibre Native: bundled components</string>
+    <string name="license_maplibre_list">BSD-2-Clause, MIT, Apache-2.0, Boost, FreeType, ISC and others</string>
 </resources>

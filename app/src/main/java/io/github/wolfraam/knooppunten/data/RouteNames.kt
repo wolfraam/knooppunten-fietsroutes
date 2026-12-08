@@ -1,14 +1,17 @@
 package io.github.wolfraam.knooppunten.data
 
+import io.github.wolfraam.knooppunten.Language
 import kotlin.math.cos
 
 /**
  * Automatische namen voor routes: de plaats bij de start en bij het einde ("Hilversum – Baarn"),
- * of "Rondje Hilversum" als beide in dezelfde plaats liggen. Zonder plaatsen in de buurt de
+ * of "Rondje Hilversum" (Engels: "Hilversum loop") als beide in dezelfde plaats liggen. Zonder plaatsen in de buurt de
  * knooppuntnummers ("55 → 31").
  */
 object RouteNames {
-    const val NEW = "Nieuwe route"
+    /** Naam zolang er nog geen start en einde zijn. */
+    fun new(language: Language = Language.current): String =
+        if (language == Language.DUTCH) "Nieuwe route" else "New route"
 
     /**
      * @param start en [end] de coördinaten van het eerste en laatste knooppunt (lat, lon).
@@ -20,11 +23,13 @@ object RouteNames {
         end: Pair<Double, Double>,
         startRef: String,
         endRef: String,
+        language: Language = Language.current,
     ): String {
         val from = places.nearest(start.first, start.second)
         val to = places.nearest(end.first, end.second)
         return when {
-            from != null && to != null && from.name == to.name -> "Rondje ${from.name}"
+            from != null && to != null && from.name == to.name ->
+                if (language == Language.DUTCH) "Rondje ${from.name}" else "${from.name} loop"
             from != null && to != null -> "${from.name} – ${to.name}"
             else -> "$startRef → $endRef"
         }

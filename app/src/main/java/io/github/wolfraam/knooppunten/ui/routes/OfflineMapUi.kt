@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -78,17 +79,14 @@ fun rememberOfflineMapDownload(): OfflineMapDownload {
     confirm?.let { c ->
         AlertDialog(
             onDismissRequest = { confirm = null },
-            title = { Text("Grote download") },
+            title = { Text(stringResource(R.string.offline_large_title)) },
             text = {
-                Text(
-                    "De kaart langs deze route is ongeveer ${formatMegabytes(c.bytes)}. " +
-                        "Via mobiele data kan dat veel van je bundel gebruiken.",
-                )
+                Text(stringResource(R.string.offline_large_text, formatMegabytes(c.bytes)))
             },
             confirmButton = {
-                TextButton(onClick = { confirm = null; maps.download(c.routeId, c.nodeIds, c.track) }) { Text("Downloaden") }
+                TextButton(onClick = { confirm = null; maps.download(c.routeId, c.nodeIds, c.track) }) { Text(stringResource(R.string.download)) }
             },
-            dismissButton = { TextButton(onClick = { confirm = null }) { Text("Annuleren") } },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 
@@ -101,7 +99,7 @@ fun rememberOfflineMapDownload(): OfflineMapDownload {
                     val network = app.knooppunten.network()
                     val track = withContext(Dispatchers.Default) { RouteTrack.build(network, route.nodeIds) }
                     if (track == null) {
-                        Toast.makeText(context, "Deze route heeft nog geen knooppunten.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, R.string.route_without_junctions, Toast.LENGTH_SHORT).show()
                         return@launch
                     }
                     val bytes = maps.estimate(track)
@@ -120,7 +118,7 @@ fun OfflineBadge(map: OfflineMap?, state: OfflineState, size: Dp = 16.dp) {
         OfflineState.NONE -> Unit
         OfflineState.DOWNLOADING -> {
             val progress = map?.progress ?: 0f
-            val label = "Kaart downloaden: ${(progress * 100).toInt()}%"
+            val label = stringResource(R.string.offline_badge_downloading, (progress * 100).toInt())
             if (progress > 0f) {
                 CircularProgressIndicator(
                     progress = { progress },
@@ -133,13 +131,13 @@ fun OfflineBadge(map: OfflineMap?, state: OfflineState, size: Dp = 16.dp) {
         }
         OfflineState.READY -> Icon(
             painterResource(R.drawable.ic_offline_pin),
-            contentDescription = "Kaart offline beschikbaar",
+            contentDescription = stringResource(R.string.offline_badge_ready),
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(size),
         )
         OfflineState.OUTDATED -> Icon(
             painterResource(R.drawable.ic_sync),
-            contentDescription = "Offline kaart verouderd",
+            contentDescription = stringResource(R.string.offline_badge_outdated),
             tint = Orange,
             modifier = Modifier.size(size),
         )
@@ -154,7 +152,7 @@ private data class OfflinePrompt(val routeId: Long, val nodeIds: List<Long>, val
 /**
  * Start het navigeren met [onNavigate]. Staat de kaart van de route nog niet (of niet meer
  * actueel) op de telefoon, dan eerst de vraag of die gedownload moet worden, zodat de gebruiker
- * niet onderweg zonder kaart komt te staan. "Niet meer vragen" is terug te zetten in de instellingen.
+ * niet onderweg zonder kaart komt te staan. stringResource(R.string.offline_dont_ask) is terug te zetten in de instellingen.
  */
 @Composable
 fun rememberNavigateStarter(onNavigate: (Long) -> Unit): NavigateStarter {
@@ -171,24 +169,21 @@ fun rememberNavigateStarter(onNavigate: (Long) -> Unit): NavigateStarter {
         }
         AlertDialog(
             onDismissRequest = { prompt = null },
-            title = { Text(if (p.outdated) "Kaart bijwerken?" else "Kaart voor onderweg?") },
+            title = { Text(if (p.outdated) stringResource(R.string.offline_ask_update_title) else stringResource(R.string.offline_ask_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        if (p.outdated) {
-                            "De route is gewijzigd sinds je de kaart downloadde. Werk hem bij, dan staat de " +
-                                "hele route op je telefoon (ongeveer ${formatMegabytes(p.bytes)})."
-                        } else {
-                            "Met de kaart op je telefoon heb je onderweg geen internet nodig. Ongeveer " +
-                                "${formatMegabytes(p.bytes)}; de download loopt door terwijl je navigeert."
-                        },
+                        stringResource(
+                            if (p.outdated) R.string.offline_ask_update_text else R.string.offline_ask_text,
+                            formatMegabytes(p.bytes),
+                        ),
                     )
                     Row(
                         Modifier.fillMaxWidth().toggleable(value = dontAsk, role = Role.Checkbox, onValueChange = { dontAsk = it }),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Checkbox(checked = dontAsk, onCheckedChange = null)
-                        Text("Niet meer vragen", modifier = Modifier.padding(start = 8.dp))
+                        Text(stringResource(R.string.offline_dont_ask), modifier = Modifier.padding(start = 8.dp))
                     }
                 }
             },
@@ -197,10 +192,10 @@ fun rememberNavigateStarter(onNavigate: (Long) -> Unit): NavigateStarter {
                     close()
                     app.offlineMaps.download(p.routeId, p.nodeIds, p.track)
                     onNavigate(p.routeId)
-                }) { Text(if (p.outdated) "Bijwerken" else "Downloaden") }
+                }) { Text(if (p.outdated) stringResource(R.string.update) else stringResource(R.string.download)) }
             },
             dismissButton = {
-                TextButton(onClick = { close(); onNavigate(p.routeId) }) { Text("Zonder kaart") }
+                TextButton(onClick = { close(); onNavigate(p.routeId) }) { Text(stringResource(R.string.offline_without)) }
             },
         )
     }

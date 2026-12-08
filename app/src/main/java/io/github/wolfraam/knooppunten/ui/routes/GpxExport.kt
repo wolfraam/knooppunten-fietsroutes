@@ -20,6 +20,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import io.github.wolfraam.knooppunten.R
 import io.github.wolfraam.knooppunten.app
 import io.github.wolfraam.knooppunten.navigation.RouteTrack
 import io.github.wolfraam.knooppunten.navigation.buildGpx
@@ -72,7 +73,7 @@ private suspend fun gpxFor(context: Context, id: Long): Pair<String, String>? {
 private suspend fun writeTo(context: Context, id: Long, uri: Uri) {
     val gpx = gpxFor(context, id)
     if (gpx == null) {
-        toast(context, "Deze route heeft nog geen knooppunten.")
+        toast(context, R.string.route_without_junctions)
         return
     }
     val ok = withContext(Dispatchers.IO) {
@@ -80,13 +81,13 @@ private suspend fun writeTo(context: Context, id: Long, uri: Uri) {
             context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(gpx.second.toByteArray()) }
         }.isSuccess
     }
-    toast(context, if (ok) "GPX-bestand opgeslagen" else "Opslaan is mislukt")
+    toast(context, if (ok) R.string.gpx_saved else R.string.gpx_save_failed)
 }
 
 private fun CoroutineScope.share(context: Context, id: Long) = launch {
     val gpx = gpxFor(context, id)
     if (gpx == null) {
-        toast(context, "Deze route heeft nog geen knooppunten.")
+        toast(context, R.string.route_without_junctions)
         return@launch
     }
     val (name, text) = gpx
@@ -105,7 +106,7 @@ private fun CoroutineScope.share(context: Context, id: Long) = launch {
         clipData = ClipData.newRawUri(name, uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    context.startActivity(Intent.createChooser(send, "Route delen als GPX"))
+    context.startActivity(Intent.createChooser(send, context.getString(R.string.gpx_share_title)))
 }
 
-private fun toast(context: Context, text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+private fun toast(context: Context, text: Int) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()

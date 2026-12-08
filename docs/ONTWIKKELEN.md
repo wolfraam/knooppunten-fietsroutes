@@ -13,6 +13,17 @@ Uitleg voor wie aan de app werkt. Zie de [README](README.md) voor wat de app doe
   ook stoepen/pleinen/bospaden en sloten; opnieuw maken met `python3 tools/make_pastel_style.py`
 - Knooppuntdata meegeleverd in `app/src/main/assets/knooppunten.csv`
 
+## Talen
+
+De app is er in het Nederlands en Engels en volgt de taal van de telefoon; op Android 13+ is de taal
+ook per app te kiezen. In elke andere taal is de app Engels. De Engelse naam is "Dutch Cycle Junctions"
+(onder het pictogram "Junctions").
+
+- Schermteksten: `res/values/strings.xml` (Engels) en `res/values-nl/strings.xml`. Een nieuwe tekst
+  hoort in allebei.
+- Gesproken zinnen: `navigation/VoicePhrases.kt`, per taal hele zinnen.
+- Getallen, routenamen, plaatssoorten en GPX kiezen de taal via `Language.kt`.
+
 ## Bouwen
 
 ```sh

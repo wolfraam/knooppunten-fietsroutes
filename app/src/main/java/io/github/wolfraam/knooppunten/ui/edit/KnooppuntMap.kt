@@ -15,12 +15,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.location.LocationManagerCompat
 import androidx.core.view.doOnLayout
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.wolfraam.knooppunten.R
 import io.github.wolfraam.knooppunten.data.Knooppunt
 import io.github.wolfraam.knooppunten.data.KnooppuntNetwork
 import io.github.wolfraam.knooppunten.data.Place
@@ -75,6 +77,7 @@ fun KnooppuntMap(
     next: Long? = null,
 ) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val currentOnTap by rememberUpdatedState(onTap)
     val currentOnZoom by rememberUpdatedState(onZoomChanged)
     val currentOnCenter by rememberUpdatedState(onCenterChanged)
@@ -248,7 +251,7 @@ fun KnooppuntMap(
 
         val manager = context.getSystemService(LocationManager::class.java)
         if (!LocationManagerCompat.isLocationEnabled(manager)) {
-            currentOnLocateMessage("Zet locatie aan om je positie op de kaart te zien")
+            currentOnLocateMessage(res.getString(R.string.location_turn_on_map))
             return@LaunchedEffect
         }
         // Buiten Nederland (of ver van het netwerk) is er geen kaart en zijn er geen knooppunten: niet heen springen.
@@ -257,7 +260,7 @@ fun KnooppuntMap(
             val zoom = locateZoom(m, network, l.latitude, l.longitude, (min(mapView.width, mapView.height) * 0.15).toInt())
             m.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(l.latitude, l.longitude), zoom))
         }
-        val noNodes = "Er zijn geen knooppunten in de buurt van je locatie"
+        val noNodes = res.getString(R.string.location_no_junctions)
         val current = tracker.last
         // Een opgeslagen positie van het toestel kan van een andere plek zijn (net terug uit het
         // buitenland): alleen meteen verspringen als die in het netwerk ligt.
@@ -266,7 +269,7 @@ fun KnooppuntMap(
             zoomTo(known)
             return@LaunchedEffect
         }
-        currentOnLocateMessage(if (current != null) noNodes else "Locatie zoeken…")
+        currentOnLocateMessage(if (current != null) noNodes else res.getString(R.string.searching_location))
         // Op verse posities wachten. Ligt er een buiten het netwerk (soms is de eerste fix nog een oude
         // plek), dan dat melden maar blijven luisteren, zodat een volgende goede positie nog telt.
         var warned = current != null

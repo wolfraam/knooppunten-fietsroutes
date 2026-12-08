@@ -1,10 +1,9 @@
 package io.github.wolfraam.knooppunten.navigation
 
+import io.github.wolfraam.knooppunten.Language
 import io.github.wolfraam.knooppunten.data.KnooppuntNetwork
-import java.util.Locale
 import kotlin.math.floor
 import kotlin.math.max
-import kotlin.math.roundToInt
 
 /** Soorten gesproken meldingen; elk is apart aan of uit te zetten ([VoiceSettings]). */
 enum class Announcement {
@@ -68,9 +67,12 @@ data class VoiceSettings(
  * niet alsnog komen.
  */
 class VoiceGuide(
+    /** De taal van de zinnen; telkens opgevraagd, want die kan tijdens de rit veranderen. */
+    private val language: () -> Language = { Language.current },
     /** Monotone klok in milliseconden, voor het herhalen naast de route. */
     private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
 ) {
+    private val phrases: VoicePhrases get() = VoicePhrases.of(language())
     private var track: RouteTrack? = null
     private var greeted = false
     /** Index van het knooppunt waar we heen sturen. */
@@ -123,7 +125,7 @@ class VoiceGuide(
 
         if (s.arrived) {
             arrived = true
-            return Announcement.ARRIVAL to "Je bent er! Je hebt ${spokenDistance(s.riddenTotal)} gefietst."
+            return Announcement.ARRIVAL to phrases.arrived(s.riddenTotal)
         }
 
         val rejoin = s.rejoin
@@ -136,7 +138,7 @@ class VoiceGuide(
                 target = info.next
                 Announcement.OFF_ROUTE to whereIsTheRoute(s, rejoin)
             } else {
-                Announcement.NEXT_NODE to aimAt(track, info, "Fiets naar")
+                Announcement.NEXT_NODE to aimAt(track, info, phrases.cycleTo)
             }
         }
 
@@ -154,7 +156,7 @@ class VoiceGuide(
             }
             val where = whereIsTheRoute(s, rejoin)
             if (s.started) toldOffRoute = true
-            return Announcement.OFF_ROUTE to if (s.started) "Je bent van de route af. $where" else where
+            return Announcement.OFF_ROUTE to if (s.started) "${phrases.offRoute} $where" else where
         }
         if (offRoute) {
             offRoute = false
@@ -170,7 +172,7 @@ class VoiceGuide(
             // Al gezegd dat je om moet keren: niet meteen nog eens "keer om" voor de verkeerde kant op.
             if (turnAround) wrongWay = true
             val prefix = if (kind == Announcement.OFF_ROUTE) {
-                (if (leftRoute) "Je bent terug op de route. " else "Je bent op de route. ") + way
+                "${phrases.onRoute(back = leftRoute)} $way"
             } else way
             return kind to aimAt(track, info, prefix)
         }
@@ -184,7 +186,7 @@ class VoiceGuide(
         if (s.wrongWay) {
             if (wrongWay) return null
             wrongWay = true
-            return Announcement.WRONG_WAY to "Keer om, je fietst de verkeerde kant op."
+            return Announcement.WRONG_WAY to phrases.turnAround
         }
         wrongWay = false
 
@@ -194,8 +196,8 @@ class VoiceGuide(
         if (current == null || next > current) {
             val passed = current?.takeIf { next == it + 1 }?.let { track.knooppunten[it].ref }
             return Announcement.NEXT_NODE to
-                if (passed != null) aimAt(track, info, "Knooppunt $passed. Nu naar")
-                else aimAt(track, info, "Fiets naar")
+                if (passed != null) aimAt(track, info, phrases.passed(passed))
+                else aimAt(track, info, phrases.cycleTo)
         }
         if (next < current) return null
 
@@ -208,17 +210,11 @@ class VoiceGuide(
             // Zo dichtbij zegt de vooraankondiging al welke kant op; vlak ervoor hoeft dat niet nog eens.
             if (info.distanceToNext <= CUE_COVERED_M) cued = true
             val afterRef = info.afterNext?.let { track.knooppunten[it].ref }
-            val then = when {
-                afterRef == null -> ", het eindpunt"
-                turn != null -> ", daar ${turnPhrase(turn)} naar $afterRef"
-                else -> ", daarna naar $afterRef"
-            }
-            return Announcement.WARNING to "Over ${spokenDistance(info.distanceToNext)} knooppunt $ref$then."
+            return Announcement.WARNING to phrases.warning(info.distanceToNext, ref, afterRef, turn)
         }
         if (!cued && turn != null && info.distanceToNext <= CUE_M) {
             cued = true
-            val way = turnPhrase(turn).let { if (it == TURN_AROUND) "keer je om" else it }
-            return Announcement.WARNING to "Bij knooppunt $ref $way."
+            return Announcement.WARNING to phrases.cue(ref, turn)
         }
 
         val nowStep = step(info.remainingDistance)
@@ -226,9 +222,7 @@ class VoiceGuide(
         remainingStep = nowStep
         if (before != null && nowStep < before && info.remainingDistance >= MIN_REMAINING_M) {
             // Normaal net onder een hele kilometer; na een GPS-sprong kan het minder zijn.
-            val left = if (info.remainingDistance >= 950.0) "${(info.remainingDistance / 1000.0).roundToInt()} kilometer"
-            else spokenDistance(info.remainingDistance)
-            return Announcement.DISTANCE to "Nog $left."
+            return Announcement.DISTANCE to phrases.remaining(info.remainingDistance)
         }
         return null
     }
@@ -258,13 +252,13 @@ class VoiceGuide(
         val here = s.position
         routeToldAt = clock()
         routeToldFrom = here
-        val what = if (!s.started && r.along <= 0.0) "Het begin van de route" else "De route"
-        val distance = spokenDistance(r.distance)
-        if (here == null) return "$what ligt $distance hiervandaan."
+        val start = !s.started && r.along <= 0.0
+        if (here == null) return phrases.whereIsTheRoute(start, r.distance, direction = null)
         val toRoute = RouteTrack.bearing(here.lat, here.lon, r.lat, r.lon)
         val heading = s.gpsHeading
-        val direction = if (heading != null) relativeDirection(toRoute - heading) else compassDirection(toRoute)
-        return "$what ligt $distance $direction."
+        val direction = if (heading != null) phrases.relativeDirection(sector(toRoute - heading))
+        else phrases.compassDirection(sector(toRoute))
+        return phrases.whereIsTheRoute(start, r.distance, direction)
     }
 
     /**
@@ -274,29 +268,23 @@ class VoiceGuide(
      * noordelijke richting naar"); zonder routerichting gewoon "Fiets naar".
      */
     private fun wayAlongRoute(s: NavigateUiState): Pair<String, Boolean> {
-        val route = s.routeHeading ?: return "Fiets naar" to false
-        val heading = s.gpsHeading ?: return "Fiets in ${compassAdjective(route)} richting naar" to false
+        val route = s.routeHeading ?: return phrases.cycleTo to false
+        val heading = s.gpsHeading ?: return phrases.wayByCompass(route) to false
         // -180..180, positief is rechts.
-        val turn = ((route - heading) % 360f + 540f) % 360f - 180f
-        val side = if (turn > 0) "rechtsaf" else "linksaf"
-        val a = kotlin.math.abs(turn)
-        return when {
-            a <= STRAIGHT_DEG -> "Fiets rechtdoor naar" to false
-            a <= OBLIQUE_DEG -> "Ga hier schuin $side, naar" to false
-            a <= TURN_DEG -> "Sla hier $side, naar" to false
-            else -> "Keer om, naar" to true
-        }
+        val degrees = ((route - heading) % 360f + 540f) % 360f - 180f
+        val turn = turnKind(degrees)
+        return phrases.wayAlongRoute(turn, right = degrees > 0) to (turn == Turn.SHARP || turn == Turn.AROUND)
     }
 
     /** "<prefix> knooppunt 42, 1,2 kilometer." en onthoudt dat knooppunt als doel. */
     private fun aimAt(track: RouteTrack, info: NavInfo, prefix: String): String {
-        val next = info.next ?: return "Je bent er bijna."
+        val next = info.next ?: return phrases.almostThere
         target = next
         cued = false
         // Vooraankondigingen die meteen zouden volgen zeggen niets nieuws: die vervallen.
         warnedDownTo = info.distanceToNext - WARN_MARGIN_M
         val ref = track.knooppunten[next].ref
-        return "$prefix knooppunt $ref, ${spokenDistance(info.distanceToNext)}."
+        return phrases.aimAt(prefix, ref, info.distanceToNext)
     }
 
     private fun reset(track: RouteTrack) {
@@ -339,61 +327,24 @@ class VoiceGuide(
         const val STRAIGHT_DEG = 25f
         const val OBLIQUE_DEG = 65f
         const val TURN_DEG = 125f
+        /** Bij een knooppunt: tot zoveel graden is het een scherpe bocht, verder omkeren. */
+        const val SHARP_DEG = 160f
     }
 }
-
-private const val TURN_AROUND = "omkeren"
 
 /**
  * Welke kant je op gaat bij een bocht van [turn] graden (positief naar rechts): "rechtdoor",
  * "schuin linksaf", "rechtsaf", "scherp linksaf" of "omkeren".
  */
-fun turnPhrase(turn: Float): String {
-    val side = if (turn > 0) "rechtsaf" else "linksaf"
-    val a = kotlin.math.abs(turn)
-    return when {
-        a <= VoiceGuide.STRAIGHT_DEG -> "rechtdoor"
-        a <= VoiceGuide.OBLIQUE_DEG -> "schuin $side"
-        a <= VoiceGuide.TURN_DEG -> side
-        a <= SHARP_DEG -> "scherp $side"
-        else -> TURN_AROUND
-    }
-}
-
-/** Bij een knooppunt: tot zoveel graden is het een scherpe bocht, verder omkeren. */
-private const val SHARP_DEG = 160f
-
-/** Bijvoeglijke windrichting voor een koers in graden vanaf noord: "noordoostelijke". */
-fun compassAdjective(bearing: Float): String {
-    val sector = Math.floorMod(Math.round(bearing / 45f), 8)
-    return listOf(
-        "noordelijke", "noordoostelijke", "oostelijke", "zuidoostelijke",
-        "zuidelijke", "zuidwestelijke", "westelijke", "noordwestelijke",
-    )[sector]
-}
+fun turnPhrase(turn: Float, language: Language = Language.current): String = VoicePhrases.of(language).turn(turn)
 
 /** Richting ten opzichte van de rijrichting, [degrees] met de klok mee vanaf recht vooruit. */
-fun relativeDirection(degrees: Float): String {
-    val sector = Math.floorMod(Math.round(degrees / 45f), 8)
-    return listOf(
-        "recht voor je", "rechtsvoor je", "rechts van je", "rechtsachter je",
-        "achter je", "linksachter je", "links van je", "linksvoor je",
-    )[sector]
-}
+fun relativeDirection(degrees: Float, language: Language = Language.current): String =
+    VoicePhrases.of(language).relativeDirection(sector(degrees))
 
 /** Windrichting voor een koers in graden vanaf noord: "ten noordoosten van je". */
-fun compassDirection(bearing: Float): String {
-    val sector = Math.floorMod(Math.round(bearing / 45f), 8)
-    val name = listOf("noorden", "noordoosten", "oosten", "zuidoosten", "zuiden", "zuidwesten", "westen", "noordwesten")[sector]
-    return "ten $name van je"
-}
-
-private val DUTCH = Locale.forLanguageTag("nl-NL")
+fun compassDirection(bearing: Float, language: Language = Language.current): String =
+    VoicePhrases.of(language).compassDirection(sector(bearing))
 
 /** Afstand om uit te spreken: "50 meter", "350 meter", "1,2 kilometer", "2 kilometer", "23 kilometer". */
-fun spokenDistance(meters: Double): String {
-    if (meters < 950.0) return "${max(50, (meters / 50.0).roundToInt() * 50)} meter"
-    if (meters >= 9_950.0) return "${(meters / 1000.0).roundToInt()} kilometer"
-    val tenths = (meters / 100.0).roundToInt()
-    return if (tenths % 10 == 0) "${tenths / 10} kilometer" else String.format(DUTCH, "%.1f kilometer", tenths / 10.0)
-}
+fun spokenDistance(meters: Double, language: Language = Language.current): String = VoicePhrases.of(language).distance(meters)

@@ -3,6 +3,7 @@ package io.github.wolfraam.knooppunten.ui.settings
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.speech.tts.TextToSpeech
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -42,36 +43,39 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.wolfraam.knooppunten.Language
 import io.github.wolfraam.knooppunten.R
 import io.github.wolfraam.knooppunten.data.AppSettings
 import io.github.wolfraam.knooppunten.data.NavigationMode
 import io.github.wolfraam.knooppunten.navigation.Announcement
 import io.github.wolfraam.knooppunten.navigation.Speaker
+import io.github.wolfraam.knooppunten.navigation.VoicePhrases
 import io.github.wolfraam.knooppunten.navigation.VoiceSettings
 import io.github.wolfraam.knooppunten.navigation.VoiceStatus
 
-private data class ModeOption(val mode: NavigationMode, val title: String, val description: String)
+private data class ModeOption(val mode: NavigationMode, @StringRes val title: Int, @StringRes val description: Int)
 
 private val MODES = listOf(
     ModeOption(
         NavigationMode.SCREEN,
-        "Op het scherm",
-        "Kaart en aanwijzingen op het scherm. Het scherm blijft aan.",
+        R.string.mode_screen,
+        R.string.mode_screen_text,
     ),
     ModeOption(
         NavigationMode.SCREEN_AND_VOICE,
-        "Scherm en spraak",
-        "Zoals hierboven, en een stem leest de aanwijzingen voor.",
+        R.string.mode_screen_voice,
+        R.string.mode_screen_voice_text,
     ),
     ModeOption(
         NavigationMode.VOICE_ONLY,
-        "Alleen spraak",
-        "Het scherm mag uit; een stem leest de aanwijzingen voor. Zuiniger met de batterij.",
+        R.string.mode_voice,
+        R.string.mode_voice_text,
     ),
 )
 
@@ -85,9 +89,9 @@ fun SettingsScreen(settings: AppSettings, onBack: () -> Unit, onAbout: () -> Uni
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Terug") }
+                    IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back)) }
                 },
-                title = { Text("Instellingen") },
+                title = { Text(stringResource(R.string.settings)) },
             )
         },
     ) { padding ->
@@ -101,7 +105,7 @@ fun SettingsScreen(settings: AppSettings, onBack: () -> Unit, onAbout: () -> Uni
             ) {
                 Column(Modifier.padding(vertical = 12.dp)) {
                     Text(
-                        "Navigeren",
+                        stringResource(R.string.navigate),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -121,7 +125,7 @@ fun SettingsScreen(settings: AppSettings, onBack: () -> Unit, onAbout: () -> Uni
                 ) {
                     Column(Modifier.padding(vertical = 12.dp)) {
                         Text(
-                            "Gesproken meldingen",
+                            stringResource(R.string.spoken_messages),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -130,8 +134,8 @@ fun SettingsScreen(settings: AppSettings, onBack: () -> Unit, onAbout: () -> Uni
                             val on = option.announcement in voice.enabled
                             val description = if (option.announcement == Announcement.DISTANCE) {
                                 distanceDescription(voice.distanceEveryKm)
-                            } else option.description
-                            SwitchRow(option.title, description, on) { settings.setAnnouncement(option.announcement, it) }
+                            } else stringResource(option.description)
+                            SwitchRow(stringResource(option.title), description, on) { settings.setAnnouncement(option.announcement, it) }
                             if (option.announcement == Announcement.WARNING && on) {
                                 WarnChoice(voice.warnAtM, onToggle = settings::setWarnAt)
                             }
@@ -151,23 +155,21 @@ fun SettingsScreen(settings: AppSettings, onBack: () -> Unit, onAbout: () -> Uni
             ) {
                 Column(Modifier.padding(vertical = 12.dp)) {
                     Text(
-                        "Offline kaart",
+                        stringResource(R.string.offline_map),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                     )
                     SwitchRow(
-                        "Vragen voor het navigeren",
-                        "Als de kaart van de route nog niet op je telefoon staat: vragen of hij gedownload moet worden.",
+                        stringResource(R.string.offline_ask),
+                        stringResource(R.string.offline_ask_setting_text),
                         askOffline,
                         settings::setAskOfflineMap,
                     )
                 }
             }
             Text(
-                "Tijdens het navigeren staat er een melding met het volgende knooppunt. Zo loopt de navigatie " +
-                    "door als het scherm uitgaat of als je even een andere app gebruikt. Stoppen kan in de app " +
-                    "of met de knop in de melding.",
+                stringResource(R.string.settings_notification_text),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 4.dp),
@@ -183,9 +185,9 @@ fun SettingsScreen(settings: AppSettings, onBack: () -> Unit, onAbout: () -> Uni
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text("Over de app", style = MaterialTheme.typography.bodyLarge)
+                        Text(stringResource(R.string.about), style = MaterialTheme.typography.bodyLarge)
                         Text(
-                            "Versie, bronnen, privacy en licenties",
+                            stringResource(R.string.about_summary),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -201,23 +203,16 @@ fun SettingsScreen(settings: AppSettings, onBack: () -> Unit, onAbout: () -> Uni
     }
 }
 
-private data class AnnouncementOption(val announcement: Announcement, val title: String, val description: String)
+private data class AnnouncementOption(val announcement: Announcement, @StringRes val title: Int, @StringRes val description: Int)
 
 private val ANNOUNCEMENTS = listOf(
-    AnnouncementOption(Announcement.NEXT_NODE, "Volgend knooppunt", "Bij het begin en na elk knooppunt: waar je nu heen fietst."),
-    AnnouncementOption(
-        Announcement.WARNING,
-        "Vooraankondiging",
-        "Voor een knooppunt: welk knooppunt, welke kant je daar op gaat (linksaf, rechtsaf, rechtdoor) en waar je daarna heen gaat.",
-    ),
-    AnnouncementOption(
-        Announcement.OFF_ROUTE,
-        "Van de route af",
-        "Als je van de route raakt (één keer): waar de route ligt, bijvoorbeeld \"300 meter rechtsvoor je\". En als je er weer op bent.",
-    ),
-    AnnouncementOption(Announcement.WRONG_WAY, "Verkeerde kant op", "Als je de route in de verkeerde richting fietst."),
-    AnnouncementOption(Announcement.DISTANCE, "Resterende afstand", "Om de zoveel kilometer hoe ver het nog is."),
-    AnnouncementOption(Announcement.ARRIVAL, "Aankomst", "Aan het eind, met de gefietste afstand."),
+    AnnouncementOption(Announcement.NEXT_NODE, R.string.say_next, R.string.say_next_text),
+    AnnouncementOption(Announcement.WARNING, R.string.say_warning, R.string.say_warning_text),
+    AnnouncementOption(Announcement.OFF_ROUTE, R.string.say_off_route, R.string.say_off_route_text),
+    AnnouncementOption(Announcement.WRONG_WAY, R.string.say_wrong_way, R.string.say_wrong_way_text),
+    // De uitleg hangt af van de gekozen afstand: zie distanceDescription.
+    AnnouncementOption(Announcement.DISTANCE, R.string.say_distance, R.string.say_distance_text),
+    AnnouncementOption(Announcement.ARRIVAL, R.string.say_arrival, R.string.say_arrival_text),
 )
 
 @Composable
@@ -239,7 +234,7 @@ private fun SwitchRow(title: String, description: String, checked: Boolean, onCh
 /** Om de hoeveel kilometer de resterende afstand gezegd wordt: één keuze. */
 @Composable
 private fun DistanceChoice(selected: Int, onSelect: (Int) -> Unit) {
-    ChoiceChips("Om de hoeveel kilometer", Modifier.selectableGroup()) {
+    ChoiceChips(stringResource(R.string.choice_distance), Modifier.selectableGroup()) {
         VoiceSettings.DISTANCE_CHOICES.forEach { km ->
             FilterChip(
                 selected = km == selected,
@@ -252,15 +247,13 @@ private fun DistanceChoice(selected: Int, onSelect: (Int) -> Unit) {
 }
 
 /** Uitleg bij de resterende afstand, met een voorbeeld voor de gekozen [km]: geteld tot het eind. */
-private fun distanceDescription(km: Int): String {
-    val examples = (3 downTo 1).map { "\"nog ${it * km} km\"" }
-    return "Hoe ver het nog is tot het eind: ${examples.joinToString(", ")}."
-}
+@Composable
+private fun distanceDescription(km: Int): String = stringResource(R.string.say_distance_text, 3 * km, 2 * km, km)
 
 /** Om de hoeveel seconden naast de route herhaald wordt waar de route ligt: één keuze. */
 @Composable
 private fun OffRouteRepeatChoice(selected: Int, onSelect: (Int) -> Unit) {
-    ChoiceChips("Herhalen zolang je ernaast bent", Modifier.selectableGroup()) {
+    ChoiceChips(stringResource(R.string.choice_repeat), Modifier.selectableGroup()) {
         VoiceSettings.OFF_ROUTE_REPEAT_CHOICES.forEach { s ->
             FilterChip(
                 selected = s == selected,
@@ -268,7 +261,7 @@ private fun OffRouteRepeatChoice(selected: Int, onSelect: (Int) -> Unit) {
                 label = {
                     Text(
                         when {
-                            s == 0 -> "Niet"
+                            s == 0 -> stringResource(R.string.choice_repeat_never)
                             s % 60 == 0 -> "${s / 60} min"
                             else -> "$s s"
                         }
@@ -283,7 +276,7 @@ private fun OffRouteRepeatChoice(selected: Int, onSelect: (Int) -> Unit) {
 /** Op hoeveel meter voor een knooppunt de vooraankondiging komt: één of meer keuzes. */
 @Composable
 private fun WarnChoice(selected: Set<Int>, onToggle: (Int, Boolean) -> Unit) {
-    ChoiceChips("Hoe ver voor het knooppunt (meerdere mogelijk)") {
+    ChoiceChips(stringResource(R.string.choice_warning)) {
         VoiceSettings.WARN_CHOICES.forEach { m ->
             val on = m in selected
             FilterChip(
@@ -319,13 +312,13 @@ private fun ModeRow(option: ModeOption, selected: Boolean, onSelect: () -> Unit)
     ) {
         RadioButton(selected = selected, onClick = null, modifier = Modifier.padding(12.dp))
         Column(Modifier.weight(1f).padding(top = 10.dp, end = 12.dp)) {
-            Text(option.title, style = MaterialTheme.typography.bodyLarge)
-            Text(option.description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(option.title), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(option.description), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
 
-/** Stem uitproberen, en een waarschuwing als er geen Nederlandse stem is. */
+/** Stem uitproberen, en een waarschuwing als er geen stem in de taal van de app is. */
 @Composable
 private fun VoiceCheck(modifier: Modifier = Modifier) {
     val context = LocalContext.current
@@ -336,9 +329,9 @@ private fun VoiceCheck(modifier: Modifier = Modifier) {
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         when (status) {
-            VoiceStatus.NO_DUTCH -> {
+            VoiceStatus.NO_VOICE -> {
                 Text(
-                    "Er is geen Nederlandse stem geïnstalleerd. Installeer die in de spraakinstellingen van je telefoon.",
+                    stringResource(R.string.voice_missing),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
                 )
@@ -348,27 +341,29 @@ private fun VoiceCheck(modifier: Modifier = Modifier) {
                     } catch (_: ActivityNotFoundException) {
                         installFailed = true
                     }
-                }) { Text("Nederlandse stem installeren") }
+                }) { Text(stringResource(R.string.voice_install)) }
                 if (installFailed) {
                     Text(
-                        "Kon de spraakinstellingen niet openen. Kijk bij Instellingen › Systeem › Talen › Tekst-naar-spraak.",
+                        stringResource(R.string.voice_install_failed),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
             VoiceStatus.UNAVAILABLE -> Text(
-                "Deze telefoon heeft geen spraakfunctie (tekst-naar-spraak). Installeer bijvoorbeeld " +
-                    "Spraakservices van Google.",
+                stringResource(R.string.voice_unavailable),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
             )
             else -> OutlinedButton(
-                onClick = { speaker.speak("Over 300 meter knooppunt 42, daar rechtsaf naar 17.", interrupt = true) },
+                onClick = {
+                    val example = VoicePhrases.of(Language.current).warning(300.0, "42", afterRef = "17", turn = 90f)
+                    speaker.speak(example, interrupt = true)
+                },
                 enabled = status == VoiceStatus.READY,
             ) {
                 Icon(painterResource(R.drawable.ic_volume), contentDescription = null, modifier = Modifier.size(18.dp))
-                Text("Stem testen", modifier = Modifier.padding(start = 8.dp))
+                Text(stringResource(R.string.voice_test), modifier = Modifier.padding(start = 8.dp))
             }
         }
     }

@@ -362,4 +362,9 @@ class RouteTrackTest {
             pLat = lat; pLon = lon
         }
     }
+
+    @Test
+    fun formatsDistanceInEnglish() {
+        assertEquals("1.2 km", formatDistance(1234.0, Language.ENGLISH))
+    }
 }

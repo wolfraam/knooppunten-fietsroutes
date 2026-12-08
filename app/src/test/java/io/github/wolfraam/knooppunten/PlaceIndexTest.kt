@@ -46,8 +46,8 @@ class PlaceIndexTest {
         val lunetten = index.search("lunetten").single()
         assertEquals(PlaceKind.DISTRICT, lunetten.kind)
         assertEquals("Utrecht", lunetten.city)
-        assertEquals("Wijk in Utrecht", lunetten.kindLabel)
-        assertEquals("Dorp", index.search("amerongen").single().kindLabel)
+        assertEquals("Wijk in Utrecht", lunetten.kindLabel())
+        assertEquals("Dorp", index.search("amerongen").single().kindLabel())
     }
 
     @Test

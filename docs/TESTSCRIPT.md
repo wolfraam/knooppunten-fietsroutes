@@ -53,6 +53,16 @@ Let op bij de emulator:
 - Doe geen handmatige `uiautomator dump` op een emulator waar een automatische doorloop
   draait: twee tegelijk laten uiautomator crashen.
 
+### 0.1a Taal
+
+De teksten in dit script zijn Nederlands. Een emulator staat standaard in het Engels en toont de app
+dan ook in het Engels. Zet de app op Nederlands (Android 13+; `emulator_test.py` doet dit zelf), of
+kies op oudere versies Nederlands als systeemtaal:
+
+```sh
+adb shell cmd locale set-app-locales io.github.wolfraam.knooppunten --locales nl-NL
+```
+
 ### 0.1b Automatische doorloop
 
 `tools/emulator_test.py` doet het grootste deel van dit script zelf (T01–T87 behalve wat
@@ -169,7 +179,7 @@ emulator op het begin van de route.
 |---|------|----------|
 | T60 | Route zonder offline kaart → **Navigeren**. | Dialoog **Kaart voor onderweg?** met Downloaden / **Zonder kaart** / Niet meer vragen. Kies Zonder kaart. |
 | T61 | Eerste keer navigeren. | Uitleg **Je locatie gebruiken** vóór de systeemvraag; op API 33+ ook **Meldingen tonen**. "Niet nu" → "Voor navigeren is je locatie nodig." met Toestemming geven. |
-| T62 | Geef toestemming. | Navigatiescherm: bovenaan volgend knooppunt + afstand en het knooppunt daarna; onderaan knooppunten/afstand te gaan, Afgelegd/Snelheid/Gemiddeld, pauzeknop. Volgend knooppunt paars. Onderpaneel uitgeklapt, ook als het de vorige rit ingeklapt was. |
+| T62 | Geef toestemming. | Navigatiescherm: bovenaan volgend knooppunt + afstand en het knooppunt daarna; onderaan de aankomsttijd met resterende tijd, knooppunten/afstand te gaan, Afgelegd/Snelheid/Gemiddeld, pauzeknop. Volgend knooppunt paars. Onderpaneel uitgeklapt, ook als het de vorige rit ingeklapt was. |
 | T63 | Meldingenlade (`adb shell cmd statusbar expand-notifications`), meteen na het starten, nog stilstaand. | Melding "Naar NN · x m" met knop **Stoppen**, ook op API 33+ direct na **Toestaan** van meldingen (zonder eerst te rijden). |
 | T64 | Rit: `python3 tools/simulate_route.py 55 31` (sneller: `--snelheid 60`). Gemiddeld verschijnt pas na 30 s rijden. | Afstand naar volgend knooppunt loopt af (ook als de emulator eerst ver weg stond: Afgelegd telt die sprong niet); na passeren wordt het volgende knooppunt actief ("gehad"); Afgelegd en Snelheid lopen op; kaart volgt en draait mee. |
 | T65 | Tijdens de rit: home-knop, 20 s wachten, terug naar de app. | Navigatie liep door (voorgrondservice), melding werd bijgewerkt. |

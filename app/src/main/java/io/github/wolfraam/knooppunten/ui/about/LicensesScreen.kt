@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mikepenz.aboutlibraries.Libs
 import kotlinx.coroutines.Dispatchers
@@ -61,7 +62,7 @@ private const val MAPLIBRE_NOTICE_ASSET = "licenties/maplibre-native-android.md"
 fun LicensesScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val components by produceState<List<Component>?>(null) {
-        value = withContext(Dispatchers.IO) { loadComponents(context.applicationContext) }
+        value = withContext(Dispatchers.IO) { loadComponents(context) }
     }
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -69,9 +70,9 @@ fun LicensesScreen(onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Terug") }
+                    IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back)) }
                 },
-                title = { Text("Opensourcelicenties") },
+                title = { Text(stringResource(R.string.licenses)) },
             )
         },
     ) { padding ->
@@ -112,7 +113,7 @@ private fun LicenseDialog(component: Component, onDismiss: () -> Unit) {
     val maxHeight = (LocalConfiguration.current.screenHeightDp * 0.6f).dp
     AlertDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Sluiten") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
         title = { Text(component.name, style = MaterialTheme.typography.titleLarge) },
         text = {
             LazyColumn(Modifier.heightIn(max = maxHeight)) {
@@ -151,7 +152,7 @@ private fun loadComponents(context: Context): List<Component> {
                 id = lib.uniqueId,
                 name = lib.name,
                 version = lib.artifactVersion,
-                licenses = lib.licenses.joinToString(", ") { it.spdxId ?: it.name }.ifEmpty { "Licentie onbekend" },
+                licenses = lib.licenses.joinToString(", ") { it.spdxId ?: it.name }.ifEmpty { context.getString(R.string.license_unknown) },
                 text = {
                     lib.licenses.joinToString("\n\n") { license ->
                         license.licenseContent?.takeIf { it.isNotBlank() } ?: listOfNotNull(license.name, license.url).joinToString("\n")
@@ -161,9 +162,9 @@ private fun loadComponents(context: Context): List<Component> {
         }
     val maplibreNative = Component(
         id = "maplibre-native-notice",
-        name = "MapLibre Native: meegeleverde onderdelen",
+        name = context.getString(R.string.license_maplibre),
         version = null,
-        licenses = "BSD-2-Clause, MIT, Apache-2.0, Boost, FreeType, ISC en andere",
+        licenses = context.getString(R.string.license_maplibre_list),
         text = { context.assets.open(MAPLIBRE_NOTICE_ASSET).bufferedReader().use { it.readText() } },
     )
     return (libraries + maplibreNative).sortedBy { it.name.lowercase() }

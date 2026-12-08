@@ -1,5 +1,6 @@
 package io.github.wolfraam.knooppunten.navigation
 
+import io.github.wolfraam.knooppunten.Language
 import io.github.wolfraam.knooppunten.data.KnooppuntNetwork
 
 /** Ritgegevens voor het navigatiescherm. */
@@ -107,6 +108,8 @@ class TripMeter {
     }
 }
 
-/** Snelheid in km/u voor op het scherm: "18 km/u", met [decimals] cijfers achter de komma. */
-fun formatSpeed(metersPerSecond: Double, decimals: Int = 0): String =
-    String.format(java.util.Locale.forLanguageTag("nl-NL"), "%.${decimals}f km/u", metersPerSecond * 3.6)
+/** Snelheid voor op het scherm: "18 km/u" (Engels: "18 km/h"), met [decimals] cijfers achter de komma. */
+fun formatSpeed(metersPerSecond: Double, decimals: Int = 0, language: Language = Language.current): String {
+    val unit = if (language == Language.DUTCH) "km/u" else "km/h"
+    return String.format(language.locale, "%.${decimals}f $unit", metersPerSecond * 3.6)
+}

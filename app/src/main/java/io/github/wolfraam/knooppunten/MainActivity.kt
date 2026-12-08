@@ -32,6 +32,7 @@ import io.github.wolfraam.knooppunten.ui.theme.KnooppuntenTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Language.update(this)
         enableEdgeToEdge()
         setContent {
             KnooppuntenTheme { AppNavigation() }

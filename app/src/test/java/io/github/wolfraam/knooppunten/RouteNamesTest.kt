@@ -63,4 +63,13 @@ class RouteNamesTest {
         )
         assertEquals("Utrecht", utrecht.nearest(52.0624, 5.1355)?.name)
     }
+
+    @Test
+    fun englishNames() {
+        assertEquals("New route", RouteNames.new(Language.ENGLISH))
+        assertEquals(
+            "Hilversum loop",
+            RouteNames.name(places, 52.225 to 5.17, 52.23 to 5.18, "55", "31", Language.ENGLISH),
+        )
+    }
 }

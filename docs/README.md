@@ -18,6 +18,7 @@ Android-app waarmee je fietsroutes maakt van Nederlandse fietsknooppunten, en je
   gesproken aanwijzingen.
 - **Offline:** download de kaart van je route, dan heb je onderweg geen internet nodig.
 - **Delen:** bewaar of deel je route als GPX-bestand.
+- **Talen:** Nederlands en Engels.
 
 Geen account, geen reclame en geen tracking. Zie de [privacyverklaring](PRIVACY.md).
 

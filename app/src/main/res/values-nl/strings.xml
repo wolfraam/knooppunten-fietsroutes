@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Algemeen -->
+    <!-- Welke van de twee vertalingen Android gekozen heeft (zie Language.kt) -->
+    <string name="language_code">nl</string>
+    <string name="app_name">Knooppunten</string>
+    <!-- Volledige naam, zoals in de Play Store -->
+    <string name="app_title">Knooppunten Fietsroutes</string>
+    <string name="back">Terug</string>
+    <string name="close">Sluiten</string>
+    <string name="cancel">Annuleren</string>
+    <string name="save">Opslaan</string>
+    <string name="delete">Verwijderen</string>
+    <string name="stop">Stoppen</string>
+    <string name="download">Downloaden</string>
+    <string name="update">Bijwerken</string>
+    <string name="expand">Uitklappen</string>
+    <string name="collapse">Inklappen</string>
+    <string name="settings">Instellingen</string>
+    <string name="start">Start</string>
+    <string name="end">Einde</string>
+    <string name="navigate">Navigeren</string>
+    <string name="junctions">Knooppunten</string>
+    <string name="junction_ref">Knooppunt %1$s</string>
+    <plurals name="junction_count">
+        <item quantity="one">%1$d knooppunt</item>
+        <item quantity="other">%1$d knooppunten</item>
+    </plurals>
+    <string name="no_junctions_yet">Nog geen knooppunten</string>
+    <string name="route_without_junctions">Deze route heeft nog geen knooppunten.</string>
+    <string name="edit_junctions">Knooppunten bewerken</string>
+    <string name="adjust_route">Route aanpassen</string>
+    <string name="show_on_map">Toon op kaart</string>
+    <string name="tap_junction">Tik een knooppunt op de kaart</string>
+    <string name="searching_location">Locatie zoeken…</string>
+    <string name="in_distance">over %1$s</string>
+    <string name="map_north_up">Kaart met noord boven</string>
+    <string name="offline_map">Offline kaart</string>
+
+    <!-- Mijn routes -->
+    <string name="my_routes">Mijn routes</string>
+    <string name="new_route">Nieuwe route</string>
+    <string name="welcome_title">Fietsen van knooppunt naar knooppunt</string>
+    <string name="welcome_text">Stel een route samen uit de knooppunten, en laat je erlangs leiden.</string>
+    <string name="welcome_step1_title">Kies je start en je bestemming</string>
+    <string name="welcome_step1_text">Tik ze aan op de kaart. De knooppunten ertussen vult de app zelf in.</string>
+    <string name="welcome_step2_title">Start de navigatie</string>
+    <string name="welcome_step2_text">Je ziet steeds naar welk knooppunt je fietst en hoe ver het nog is. Als je wilt, zegt een stem het hardop.</string>
+    <string name="welcome_step3_title">Volg de bordjes</string>
+    <string name="welcome_step3_text">Onderweg wijzen de groene bordjes de weg naar het volgende nummer. Raak je van de route, dan zie je hoe je terugkomt.</string>
+    <string name="create_first_route">Maak je eerste route</string>
+
+    <!-- Route -->
+    <string name="rename">Naam wijzigen</string>
+    <string name="navigate_needs_two">Voeg minstens twee knooppunten toe om te kunnen navigeren.</string>
+    <string name="gpx_file">GPX-bestand</string>
+    <string name="gpx_subtitle">Opslaan of delen, voor Garmin of Komoot</string>
+    <string name="gpx_text">Het traject en de knooppunten, voor bijvoorbeeld een fietscomputer, Garmin of Komoot.</string>
+    <string name="gpx_saved">GPX-bestand opgeslagen</string>
+    <string name="gpx_save_failed">Opslaan is mislukt</string>
+    <string name="gpx_share_title">Route delen als GPX</string>
+    <string name="share">Delen</string>
+    <string name="delete_route">Route verwijderen</string>
+    <string name="delete_route_title">Route verwijderen?</string>
+    <string name="delete_route_text">\"%1$s\" wordt definitief verwijderd.</string>
+    <string name="junctions_collapse">Knooppunten inklappen</string>
+    <string name="junctions_show_all">Alle knooppunten tonen</string>
+    <string name="junctions_list">Knooppunten %1$s</string>
+    <string name="route_name">Naam van de route</string>
+    <string name="route_name_auto">Nu gekozen op basis van start en einde; die naam past zich aan als je de route wijzigt. Een eigen naam blijft staan.</string>
+    <string name="route_name_empty">Vul een naam in</string>
+    <string name="route_map">Kaart van de route</string>
+    <string name="route_map_empty">Nog geen route. Tik om knooppunten te kiezen.</string>
+    <string name="edit_route">Route bewerken</string>
+
+    <!-- Offline kaart -->
+    <string name="offline_chip_none">Niet offline</string>
+    <string name="offline_chip_waiting">Wacht op internet</string>
+    <string name="offline_chip_downloading">Downloaden %1$d%%</string>
+    <string name="offline_chip_ready">Offline</string>
+    <string name="offline_chip_outdated">Kaart verouderd</string>
+    <string name="offline_none">Nog niet gedownload</string>
+    <string name="offline_none_size">Nog niet gedownload · ongeveer %1$s</string>
+    <string name="offline_waiting">Wacht op internet… %1$d%%</string>
+    <string name="offline_preparing">Voorbereiden…</string>
+    <string name="offline_downloading">Downloaden… %1$d%%</string>
+    <string name="offline_ready">Op je telefoon · %1$s</string>
+    <string name="offline_outdated">Route gewijzigd, bijwerken aanbevolen</string>
+    <string name="offline_none_text">Download de kaart langs de route (1 km aan weerszijden), dan heb je onderweg geen internet nodig.</string>
+    <string name="offline_about_size">Ongeveer %1$s.</string>
+    <string name="offline_download">Kaart downloaden</string>
+    <string name="offline_received">%1$s binnen</string>
+    <string name="offline_ready_text">De kaart langs de route (1 km aan weerszijden) staat op je telefoon; onderweg is geen internet nodig.</string>
+    <string name="offline_outdated_text">De route is gewijzigd; de kaart dekt de nieuwe route misschien niet helemaal.</string>
+    <string name="offline_badge_downloading">Kaart downloaden: %1$d%%</string>
+    <string name="offline_badge_ready">Kaart offline beschikbaar</string>
+    <string name="offline_badge_outdated">Offline kaart verouderd</string>
+    <string name="offline_large_title">Grote download</string>
+    <string name="offline_large_text">De kaart langs deze route is ongeveer %1$s. Via mobiele data kan dat veel van je bundel gebruiken.</string>
+    <string name="offline_ask_title">Kaart voor onderweg?</string>
+    <string name="offline_ask_update_title">Kaart bijwerken?</string>
+    <string name="offline_ask_text">Met de kaart op je telefoon heb je onderweg geen internet nodig. Ongeveer %1$s; de download loopt door terwijl je navigeert.</string>
+    <string name="offline_ask_update_text">De route is gewijzigd sinds je de kaart downloadde. Werk hem bij, dan staat de hele route op je telefoon (ongeveer %1$s).</string>
+    <string name="offline_dont_ask">Niet meer vragen</string>
+    <string name="offline_without">Zonder kaart</string>
+
+    <!-- Knooppunten kiezen -->
+    <string name="navigation_continues">Navigatie loopt door</string>
+    <string name="navigation_continues_saved">Navigatie loopt door · opgeslagen</string>
+    <string name="saved_route">Opgeslagen · %1$s</string>
+    <string name="undo">Ongedaan maken</string>
+    <string name="done">Klaar</string>
+    <string name="search_place">Zoek plaats</string>
+    <string name="to_my_location">Naar mijn locatie</string>
+    <string name="location_denied">Zonder toestemming voor locatie kan de kaart je positie niet tonen</string>
+    <string name="location_turn_on_map">Zet locatie aan om je positie op de kaart te zien</string>
+    <string name="location_no_junctions">Er zijn geen knooppunten in de buurt van je locatie</string>
+    <string name="edit_title">Route · %1$s</string>
+    <string name="edit_hint_insert">Tik een knooppunt op de kaart; het komt op de oranje plek.</string>
+    <string name="edit_hint_start">Tik op de kaart het knooppunt waar je begint.</string>
+    <string name="edit_hint_destination">Tik nu je bestemming, of een knooppunt waar je langs wilt. De knooppunten ertussen vult de app zelf in.</string>
+    <string name="edit_hint_more">Nieuwe knooppunten komen achteraan. Ergens tussen? Tik op Tussenvoegen.</string>
+    <string name="insert">Tussenvoegen</string>
+    <string name="insert_at">Tussenvoegen %1$s</string>
+    <string name="insert_before_start">Invoegen vóór de start</string>
+    <string name="place_between">tussen %1$s en %2$s</string>
+    <string name="place_before">vóór %1$s</string>
+    <string name="place_after">na %1$s</string>
+    <string name="place_first">als eerste</string>
+    <string name="message_unreachable">Geen verbinding over het netwerk naar %1$s</string>
+    <string name="message_inserted">%1$s ingevoegd %2$s</string>
+    <plurals name="message_filled">
+        <item quantity="one">%1$d tussenliggend knooppunt ingevuld</item>
+        <item quantity="other">%1$d tussenliggende knooppunten ingevuld</item>
+    </plurals>
+    <string name="message_same_neighbour">Knooppunt %1$s staat al direct voor of na deze plek</string>
+    <string name="banner_tap_start">Tik je startknooppunt</string>
+    <string name="banner_search">Zoek een plaats met het vergrootglas</string>
+    <string name="tap_to_zoom">Tik op de kaart om daar in te zoomen</string>
+    <string name="legend">Legenda</string>
+    <string name="legend_show">Legenda tonen</string>
+    <string name="legend_collapse">Legenda inklappen</string>
+    <string name="legend_junction">Knooppunt</string>
+    <string name="legend_in_route">In je route</string>
+    <string name="legend_via">Tussenpunt</string>
+    <string name="legend_order">Volgorde</string>
+    <string name="legend_anchor">Hier sluit je aan</string>
+    <string name="legend_connected">Direct verbonden</string>
+    <string name="list_larger">Lijst groter</string>
+    <string name="map_larger">Kaart groter</string>
+    <string name="split_handle">Verdeling kaart en lijst</string>
+    <plurals name="slot_replaces">
+        <item quantity="one">%1$s · vervangt tussenpunt %2$s</item>
+        <item quantity="other">%1$s · vervangt tussenpunten %2$s</item>
+    </plurals>
+    <string name="slot_start">Startknooppunt</string>
+    <string name="slot_next">Volgende bestemming</string>
+    <string name="slot_next_text">Tik een knooppunt op de kaart; wat ertussen ligt komt er vanzelf bij</string>
+    <string name="next">Volgende</string>
+    <string name="next_distance">Volgende · %1$s</string>
+    <string name="next_ref_distance">Volgende %1$s · %2$s</string>
+    <string name="next_junction">Volgende knooppunt</string>
+    <string name="remove_junction">Verwijder knooppunt %1$s, stap %2$d</string>
+    <plurals name="via_count">
+        <item quantity="one">%1$d tussenpunt</item>
+        <item quantity="other">%1$d tussenpunten</item>
+    </plurals>
+    <plurals name="via_list">
+        <item quantity="one">%1$d tussenpunt: %2$s</item>
+        <item quantity="other">%1$d tussenpunten: %2$s</item>
+    </plurals>
+    <string name="via_none">Geen tussenpunten</string>
+    <string name="via">Via</string>
+    <string name="you_are_here">Je bent hier</string>
+
+    <!-- Plaats zoeken -->
+    <string name="search_intro">Waar wil je fietsen?</string>
+    <string name="search_intro_text">Zoek de plaats waar je wilt beginnen. Dan zie je de knooppunten in de buurt.</string>
+    <string name="search_hint">Of typ de naam van een stad, dorp of buurtschap</string>
+    <string name="search_none">Geen plaats gevonden voor “%1$s”</string>
+    <string name="search_back">Terug naar de kaart</string>
+    <string name="search_clear">Zoekterm wissen</string>
+    <string name="my_location">Mijn locatie</string>
+    <string name="my_location_text">Begin bij waar je nu bent</string>
+
+    <!-- Navigeren -->
+    <string name="map_heading_up">Kaart in rijrichting</string>
+    <string name="voice_turn_off">Spraak uitzetten</string>
+    <string name="voice_turn_on">Spraak aanzetten</string>
+    <string name="follow_position">Volg mijn positie</string>
+    <string name="label_to">naar</string>
+    <string name="label_then_to">dan naar</string>
+    <string name="label_then">daarna</string>
+    <string name="label_end">einde</string>
+    <string name="nav_too_few">Deze route heeft te weinig knooppunten om te navigeren.</string>
+    <string name="nav_arrived">Je bent er!</string>
+    <string name="nav_arrived_text">Knooppunt %1$s · %2$s gefietst</string>
+    <string name="nav_needs_location">Voor navigeren is je locatie nodig.</string>
+    <string name="nav_allow">Toestemming geven</string>
+    <string name="nav_turn_on_location">Zet locatie aan om te navigeren.</string>
+    <string name="nav_route_direction">Richting van de route</string>
+    <string name="nav_direction_to_route">Richting naar de route</string>
+    <string name="nav_turn_around">Keer om</string>
+    <string name="nav_wrong_way">je fietst de verkeerde kant op</string>
+    <string name="nav_back_to_route">terug naar de route</string>
+    <string name="nav_to_start">naar het begin van de route</string>
+    <string name="nav_to_route">naar de route</string>
+    <string name="nav_to_junction">naar knooppunt %1$s</string>
+    <string name="panel_collapse">Paneel inklappen</string>
+    <string name="panel_expand">Paneel uitklappen</string>
+    <string name="nav_completed">Route voltooid</string>
+    <string name="nav_summary">%1$s · %2$s</string>
+    <string name="nav_arrival">aankomst · nog %1$s</string>
+    <plurals name="nav_junctions_left">
+        <item quantity="one">nog %1$d knooppunt</item>
+        <item quantity="other">nog %1$d knooppunten</item>
+    </plurals>
+    <string name="trip_to_go">Te gaan</string>
+    <string name="trip_speed">Snelheid</string>
+    <string name="trip_distance">Afgelegd</string>
+    <string name="trip_average">Gemiddeld</string>
+    <string name="strip_passed">Knooppunt %1$s, gehad</string>
+    <string name="strip_next">Volgende knooppunt %1$s</string>
+    <string name="strip_show">Toon op de kaart</string>
+    <string name="permission_location_title">Je locatie gebruiken</string>
+    <string name="permission_notifications_title">Meldingen tonen</string>
+    <string name="permission_location_text">Om je langs de route te leiden moet de app weten waar je bent.</string>
+    <string name="permission_notifications_text">Met een melding loopt de navigatie door als je scherm uitgaat of als je even een andere app gebruikt. In de melding staat het volgende knooppunt.</string>
+    <string name="permission_next">Android vraagt je hierna om toestemming.</string>
+    <string name="permission_continue">Doorgaan</string>
+    <string name="permission_not_now">Niet nu</string>
+
+    <!-- Melding tijdens het navigeren -->
+    <string name="notification_channel">Navigatie</string>
+    <string name="notification_channel_text">Het volgende knooppunt tijdens het navigeren</string>
+    <string name="notification_too_few">Deze route heeft te weinig knooppunten</string>
+    <string name="notification_arrived">%1$s gefietst</string>
+    <string name="notification_location_off">Locatie staat uit</string>
+    <string name="notification_turn_on_location">Zet locatie aan om te navigeren</string>
+    <string name="notification_wrong_way">Je fietst de verkeerde kant op</string>
+    <string name="notification_back_to_route">Terug naar de route · %1$s</string>
+    <string name="notification_to_route">Naar de route · %1$s</string>
+    <string name="notification_then_junction">dan naar knooppunt %1$s</string>
+    <string name="notification_next">Naar %1$s · %2$s</string>
+    <string name="notification_after">daarna %1$s · nog %2$s</string>
+
+    <!-- Instellingen -->
+    <string name="mode_screen">Op het scherm</string>
+    <string name="mode_screen_text">Kaart en aanwijzingen op het scherm. Het scherm blijft aan.</string>
+    <string name="mode_screen_voice">Scherm en spraak</string>
+    <string name="mode_screen_voice_text">Zoals hierboven, en een stem leest de aanwijzingen voor.</string>
+    <string name="mode_voice">Alleen spraak</string>
+    <string name="mode_voice_text">Het scherm mag uit; een stem leest de aanwijzingen voor. Zuiniger met de batterij.</string>
+    <string name="spoken_messages">Gesproken meldingen</string>
+    <string name="offline_ask">Vragen voor het navigeren</string>
+    <string name="offline_ask_setting_text">Als de kaart van de route nog niet op je telefoon staat: vragen of hij gedownload moet worden.</string>
+    <string name="settings_notification_text">Tijdens het navigeren staat er een melding met het volgende knooppunt. Zo loopt de navigatie door als het scherm uitgaat of als je even een andere app gebruikt. Stoppen kan in de app of met de knop in de melding.</string>
+    <string name="about">Over de app</string>
+    <string name="about_summary">Versie, bronnen, privacy en licenties</string>
+    <string name="say_next">Volgend knooppunt</string>
+    <string name="say_next_text">Bij het begin en na elk knooppunt: waar je nu heen fietst.</string>
+    <string name="say_warning">Vooraankondiging</string>
+    <string name="say_warning_text">Voor een knooppunt: welk knooppunt, welke kant je daar op gaat (linksaf, rechtsaf, rechtdoor) en waar je daarna heen gaat.</string>
+    <string name="say_off_route">Van de route af</string>
+    <string name="say_off_route_text">Als je van de route raakt (één keer): waar de route ligt, bijvoorbeeld \"300 meter rechtsvoor je\". En als je er weer op bent.</string>
+    <string name="say_wrong_way">Verkeerde kant op</string>
+    <string name="say_wrong_way_text">Als je de route in de verkeerde richting fietst.</string>
+    <string name="say_distance">Resterende afstand</string>
+    <string name="say_distance_text">Hoe ver het nog is tot het eind: \"nog %1$d km\", \"nog %2$d km\", \"nog %3$d km\".</string>
+    <string name="say_arrival">Aankomst</string>
+    <string name="say_arrival_text">Aan het eind, met de gefietste afstand.</string>
+    <string name="choice_distance">Om de hoeveel kilometer</string>
+    <string name="choice_repeat">Herhalen zolang je ernaast bent</string>
+    <string name="choice_repeat_never">Niet</string>
+    <string name="choice_warning">Hoe ver voor het knooppunt (meerdere mogelijk)</string>
+    <string name="voice_missing">Er is geen Nederlandse stem geïnstalleerd. Installeer die in de spraakinstellingen van je telefoon.</string>
+    <string name="voice_install">Nederlandse stem installeren</string>
+    <string name="voice_install_failed">Kon de spraakinstellingen niet openen. Kijk bij Instellingen › Systeem › Talen › Tekst-naar-spraak.</string>
+    <string name="voice_unavailable">Deze telefoon heeft geen spraakfunctie (tekst-naar-spraak). Installeer bijvoorbeeld Spraakservices van Google.</string>
+    <string name="voice_test">Stem testen</string>
+
+    <!-- Over de app -->
+    <string name="about_version">Versie %1$s</string>
+    <string name="about_text">Fietsroutes maken en fietsen langs de Nederlandse fietsknooppunten.</string>
+    <string name="sources">Bronnen</string>
+    <string name="sources_show">Bronnen tonen</string>
+    <string name="source_osm_title">Knooppunten en plaatsnamen</string>
+    <string name="source_osm_text">© OpenStreetMap-bijdragers. De knooppunten, verbindingen en plaatsnamen in de app zijn afgeleid uit OpenStreetMap en beschikbaar onder de Open Database License (ODbL).</string>
+    <string name="source_osm_link">Auteursrecht en licentie van OpenStreetMap</string>
+    <string name="source_osm_fix">Fout gezien? Verbeter de kaart</string>
+    <string name="source_map_title">Achtergrondkaart</string>
+    <string name="source_map_text">BRT-Achtergrondkaart, © Kadaster, via PDOK, onder de licentie CC BY 4.0. De kleuren zijn aangepast en de tegels worden bijgeknipt voor de weergave.</string>
+    <string name="source_map_link">BRT-Achtergrondkaart bij PDOK</string>
+    <string name="source_map_license">Licentie CC BY 4.0</string>
+    <string name="source_map_license_url">https://creativecommons.org/licenses/by/4.0/deed.nl</string>
+    <string name="map_attribution">© Kadaster · Knooppunten © OpenStreetMap-bijdragers</string>
+    <string name="sources_osm_short">Knooppunten en plaatsnamen © OpenStreetMap-bijdragers, beschikbaar onder de Open Database License (ODbL).</string>
+    <string name="sources_osm_link_short">Auteursrecht OpenStreetMap</string>
+    <string name="sources_map_short">Achtergrondkaart: BRT-Achtergrondkaart © Kadaster, via PDOK, onder CC BY 4.0; kleuren aangepast.</string>
+    <string name="privacy">Privacy</string>
+    <string name="privacy_text">%1$s verzamelt geen gegevens over jou. Er is geen account, geen reclame en geen statistiek of foutrapportage naar de makers.\n\n• Je routes en instellingen staan alleen op je telefoon, en in de back-up van je telefoon als je die aan hebt staan.\n• Je locatie wordt alleen op de kaart en tijdens het navigeren gebruikt. Die verlaat je telefoon niet.\n• De kaart wordt opgehaald bij PDOK (Kadaster). Zoals bij elke website ziet PDOK daarbij je IP-adres en welke kaartstukken je opvraagt.\n• Een route als GPX-bestand delen gebeurt alleen als jij daarvoor kiest, met de app die jij kiest.</string>
+    <string name="software">Software</string>
+    <string name="licenses">Opensourcelicenties</string>
+    <string name="licenses_text">De bibliotheken waarmee de app gemaakt is, met hun licenties.</string>
+    <string name="license_unknown">Licentie onbekend</string>
+    <string name="license_maplibre">MapLibre Native: meegeleverde onderdelen</string>
+    <string name="license_maplibre_list">BSD-2-Clause, MIT, Apache-2.0, Boost, FreeType, ISC en andere</string>
+</resources>

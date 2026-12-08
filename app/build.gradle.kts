@@ -40,8 +40,10 @@ android {
     }
 
     androidResources {
-        // De app is alleen Nederlands: vertalingen van bibliotheken in andere talen weglaten.
-        localeFilters += listOf("nl")
+        // De app is er in het Engels en Nederlands: vertalingen van bibliotheken in andere talen weglaten.
+        localeFilters += listOf("en", "nl")
+        // Lijst met talen voor de taalkeuze per app in de instellingen van Android 13+.
+        generateLocaleConfig = true
     }
 
     signingConfigs {

@@ -107,4 +107,9 @@ class TripMeterTest {
         assertEquals("18 km/u", formatSpeed(5.0))
         assertEquals("16,2 km/u", formatSpeed(4.5, decimals = 1))
     }
+
+    @Test
+    fun formatsSpeedInEnglish() {
+        assertEquals("16.2 km/h", formatSpeed(4.5, decimals = 1, language = Language.ENGLISH))
+    }
 }

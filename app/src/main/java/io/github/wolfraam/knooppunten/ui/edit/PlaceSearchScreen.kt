@@ -37,6 +37,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -68,7 +69,7 @@ fun PlaceSearchScreen(
                 onQuery,
                 onDismiss,
                 onSubmit = { state.results.firstOrNull()?.let(onPick) },
-                placeholder = if (state.intro) "Waar wil je fietsen?" else "Zoek plaats",
+                placeholder = if (state.intro) stringResource(R.string.search_intro) else stringResource(R.string.search_place),
             )
             HorizontalDivider()
             when {
@@ -76,15 +77,15 @@ fun PlaceSearchScreen(
                 state.query.isBlank() -> Column {
                     if (state.intro) {
                         Text(
-                            "Zoek de plaats waar je wilt beginnen. Dan zie je de knooppunten in de buurt.",
+                            stringResource(R.string.search_intro_text),
                             modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp),
                             style = MaterialTheme.typography.bodyLarge,
                         )
                     }
                     UseLocationRow(onUseLocation)
-                    Hint("Of typ de naam van een stad, dorp of buurtschap")
+                    Hint(stringResource(R.string.search_hint))
                 }
-                state.results.isEmpty() -> Hint("Geen plaats gevonden voor “${state.query.trim()}”")
+                state.results.isEmpty() -> Hint(stringResource(R.string.search_none, state.query.trim()))
                 else -> Results(state.results, onPick)
             }
         }
@@ -101,7 +102,7 @@ private fun SearchBar(query: String, onQuery: (String) -> Unit, onBack: () -> Un
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack) {
-            Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Terug naar de kaart")
+            Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.search_back))
         }
         // De vorige zoekterm staat er bij openen geselecteerd: typen vervangt hem (anders stond de cursor vooraan
         // en werd "Hilversum" + "Bussum" samen "HilversumBussum").
@@ -127,7 +128,7 @@ private fun SearchBar(query: String, onQuery: (String) -> Unit, onBack: () -> Un
             trailingIcon = if (query.isEmpty()) null else {
                 {
                     IconButton(onClick = { onQuery("") }) {
-                        Icon(painterResource(R.drawable.ic_close), contentDescription = "Zoekterm wissen")
+                        Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.search_clear))
                     }
                 }
             },
@@ -143,9 +144,9 @@ private fun UseLocationRow(onClick: () -> Unit) {
     ) {
         Icon(painterResource(R.drawable.ic_my_location), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Column(Modifier.padding(start = 16.dp)) {
-            Text("Mijn locatie", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.my_location), style = MaterialTheme.typography.titleMedium)
             Text(
-                "Begin bij waar je nu bent",
+                stringResource(R.string.my_location_text),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -169,12 +170,12 @@ private fun Results(results: List<Place>, onPick: (Place) -> Unit) {
         itemsIndexed(results, key = { i, p -> "$i ${p.name} ${p.lat} ${p.lon}" }) { _, place ->
             Column(
                 Modifier.fillMaxWidth()
-                    .clickable(onClickLabel = "Toon op kaart") { onPick(place) }
+                    .clickable(onClickLabel = stringResource(R.string.show_on_map)) { onPick(place) }
                     .padding(horizontal = 24.dp, vertical = 12.dp),
             ) {
                 Text(place.name, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "${place.kindLabel} · ${place.province}",
+                    "${place.kindLabel()} · ${place.province}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

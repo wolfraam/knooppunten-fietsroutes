@@ -9,26 +9,26 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
 import android.util.Log
+import io.github.wolfraam.knooppunten.Language
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.util.Locale
 import java.util.concurrent.atomic.AtomicInteger
 
 enum class VoiceStatus {
     LOADING,
     READY,
-    /** Er is spraak, maar geen Nederlandse stem: die moet nog geïnstalleerd worden. */
-    NO_DUTCH,
+    /** Er is spraak, maar geen stem in de taal van de app: die moet nog geïnstalleerd worden. */
+    NO_VOICE,
     /** Geen spraakmachine op dit toestel. */
     UNAVAILABLE,
 }
 
 /**
- * Spreekt Nederlandse tekst uit via de spraakmachine van het toestel. Andere audio (muziek,
+ * Spreekt tekst in [language] uit via de spraakmachine van het toestel. Andere audio (muziek,
  * podcast) wordt tijdens het spreken zachter gezet. Roep [shutdown] aan als hij niet meer nodig is.
  */
-class Speaker(context: Context) {
+class Speaker(context: Context, private val language: Language = Language.current) {
     private val audio = context.getSystemService(AudioManager::class.java)
     private val attributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
@@ -48,9 +48,9 @@ class Speaker(context: Context) {
     private var tts: TextToSpeech? = null
 
     init {
-        tts = TextToSpeech(context.applicationContext) { result ->
+        tts = TextToSpeech(context.applicationContext) { status ->
             val engine = tts
-            if (result != TextToSpeech.SUCCESS || engine == null) {
+            if (status != TextToSpeech.SUCCESS || engine == null) {
                 _status.value = VoiceStatus.UNAVAILABLE
                 return@TextToSpeech
             }
@@ -74,9 +74,9 @@ class Speaker(context: Context) {
                     finished()
                 }
             })
-            val language = engine.setLanguage(DUTCH)
-            _status.value = if (language == TextToSpeech.LANG_MISSING_DATA || language == TextToSpeech.LANG_NOT_SUPPORTED) {
-                VoiceStatus.NO_DUTCH
+            val result = engine.setLanguage(language.locale)
+            _status.value = if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                VoiceStatus.NO_VOICE
             } else {
                 VoiceStatus.READY
             }
@@ -109,7 +109,7 @@ class Speaker(context: Context) {
     }
 
     /**
-     * Kiest een Nederlandse stem die op het toestel staat. Een stem die via internet spreekt, valt
+     * Kiest een stem in de taal van de app die op het toestel staat. Een stem die via internet spreekt, valt
      * midden in een zin weg als het bereik onderweg wegvalt. Zonder offline stem blijft de gewone.
      */
     private fun useOfflineVoice(engine: TextToSpeech) {
@@ -121,19 +121,19 @@ class Speaker(context: Context) {
             return
         }
         val offline = voices.filter { voice ->
-            voice.locale.language == DUTCH.language &&
+            voice.locale.language == language.locale.language &&
                 !voice.isNetworkConnectionRequired &&
                 TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in voice.features.orEmpty()
         }
         val best = offline.maxWithOrNull(
             compareBy<Voice>(
-                { it.locale.country == DUTCH.country },
+                { it.locale.country == language.locale.country },
                 { it.quality },
                 { -it.latency },
             ),
         )
         if (best == null) {
-            Log.i(TAG, "geen offline Nederlandse stem, gewone stem blijft (${engine.voice?.name})")
+            Log.i(TAG, "geen offline stem (${language.locale}), gewone stem blijft (${engine.voice?.name})")
             return
         }
         if (best.name == engine.voice?.name) {
@@ -160,7 +160,6 @@ class Speaker(context: Context) {
     }
 
     private companion object {
-        val DUTCH: Locale = Locale.forLanguageTag("nl-NL")
         const val TAG = "Spraak"
     }
 }

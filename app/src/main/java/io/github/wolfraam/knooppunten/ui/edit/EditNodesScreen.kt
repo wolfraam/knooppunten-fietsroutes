@@ -66,11 +66,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
@@ -90,6 +93,7 @@ import io.github.wolfraam.knooppunten.ui.theme.Orange
 import io.github.wolfraam.knooppunten.ui.theme.OrangeContainer
 import io.github.wolfraam.knooppunten.ui.theme.OnOrangeContainer
 import io.github.wolfraam.knooppunten.ui.theme.TimelineLine
+import android.content.res.Resources
 
 /** Een regel in de tijdlijn onder de kaart. */
 private sealed interface TimelineRow {
@@ -115,7 +119,7 @@ private sealed interface TimelineRow {
 
     /**
      * De automatisch ingevulde tussenpunten tussen twee knooppunten, samen in één regel.
-     * @param points leeg: de twee liggen direct naast elkaar ("Geen tussenpunten").
+     * @param points leeg: de twee liggen direct naast elkaar (stringResource(R.string.via_none)).
      * @param insertAfter tussenvoegen na het punt met deze index (null: kan nu niet, er wordt al tussengevoegd).
      * @param nextId tijdens het navigeren het tussenpunt waar je nu heen fietst.
      */
@@ -156,11 +160,12 @@ fun EditNodesScreen(viewModel: EditNodesViewModel, onBack: (discarded: Boolean) 
     var mapOrientation by remember { mutableFloatStateOf(0f) }
     var northUpRequest by remember { mutableIntStateOf(0) }
     val context = LocalContext.current
+    val res = LocalResources.current
     val scope = rememberCoroutineScope()
     val showMessage = { text: String -> scope.launch { snackbar.showSnackbar(text) }; Unit }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         if (result.values.any { it }) locate = LocateRequest()
-        else showMessage("Zonder toestemming voor locatie kan de kaart je positie niet tonen")
+        else showMessage(res.getString(R.string.location_denied))
     }
     val onLocate = {
         if (hasLocationPermission(context)) locate = LocateRequest()
@@ -171,7 +176,7 @@ fun EditNodesScreen(viewModel: EditNodesViewModel, onBack: (discarded: Boolean) 
 
     LaunchedEffect(ui.message) {
         ui.message?.let {
-            snackbar.showSnackbar(it)
+            snackbar.showSnackbar(it.resolve(res))
             viewModel.messageShown()
         }
     }
@@ -182,18 +187,18 @@ fun EditNodesScreen(viewModel: EditNodesViewModel, onBack: (discarded: Boolean) 
                 TopAppBar(
                     navigationIcon = {
                         IconButton(onClick = leave) {
-                            Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Terug")
+                            Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back))
                         }
                     },
                     title = {
                         Column {
-                            Text(if (ui.nav != null) "Route aanpassen" else "Knooppunten", style = MaterialTheme.typography.titleLarge)
+                            Text(if (ui.nav != null) stringResource(R.string.adjust_route) else stringResource(R.string.junctions), style = MaterialTheme.typography.titleLarge)
                             // Na een wijziging: laten zien dat alles al bewaard is (er is geen opslaan-knop).
                             Text(
                                 when {
-                                    ui.nav != null && ui.saved -> "Navigatie loopt door · opgeslagen"
-                                    ui.nav != null -> "Navigatie loopt door"
-                                    ui.saved -> "Opgeslagen · ${ui.routeName}"
+                                    ui.nav != null && ui.saved -> stringResource(R.string.navigation_continues_saved)
+                                    ui.nav != null -> stringResource(R.string.navigation_continues)
+                                    ui.saved -> stringResource(R.string.saved_route, ui.routeName)
                                     else -> ui.routeName
                                 },
                                 style = MaterialTheme.typography.bodySmall,
@@ -205,12 +210,12 @@ fun EditNodesScreen(viewModel: EditNodesViewModel, onBack: (discarded: Boolean) 
                     },
                     actions = {
                         IconButton(onClick = viewModel::undo, enabled = ui.edit.canUndo) {
-                            Icon(painterResource(R.drawable.ic_undo), contentDescription = "Ongedaan maken")
+                            Icon(painterResource(R.drawable.ic_undo), contentDescription = stringResource(R.string.undo))
                         }
                         TextButton(onClick = leave) {
                             Icon(painterResource(R.drawable.ic_check), contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Klaar")
+                            Text(stringResource(R.string.done))
                         }
                     },
                 )
@@ -274,7 +279,7 @@ fun EditNodesScreen(viewModel: EditNodesViewModel, onBack: (discarded: Boolean) 
                             } else {
                                 InstructionBanner(
                                     edit = ui.edit,
-                                    place = viewModel.insertPlace(ui.edit),
+                                    place = viewModel.insertPlace(ui.edit).resolve(res),
                                     onCancel = viewModel::cancelInsert,
                                     modifier = Modifier.weight(1f),
                                 )
@@ -283,7 +288,7 @@ fun EditNodesScreen(viewModel: EditNodesViewModel, onBack: (discarded: Boolean) 
                             if (mapOrientation != 0f) {
                                 MapCompass(
                                     orientation = mapOrientation,
-                                    label = "Kaart met noord boven",
+                                    label = stringResource(R.string.map_north_up),
                                     onClick = { northUpRequest++ },
                                 )
                             }
@@ -303,14 +308,14 @@ fun EditNodesScreen(viewModel: EditNodesViewModel, onBack: (discarded: Boolean) 
                             containerColor = MaterialTheme.colorScheme.surface,
                             contentColor = MaterialTheme.colorScheme.primary,
                         ) {
-                            Icon(painterResource(R.drawable.ic_search), contentDescription = "Zoek plaats")
+                            Icon(painterResource(R.drawable.ic_search), contentDescription = stringResource(R.string.search_place))
                         }
                         SmallFloatingActionButton(
                             onClick = onLocate,
                             containerColor = MaterialTheme.colorScheme.surface,
                             contentColor = MaterialTheme.colorScheme.primary,
                         ) {
-                            Icon(painterResource(R.drawable.ic_my_location), contentDescription = "Naar mijn locatie")
+                            Icon(painterResource(R.drawable.ic_my_location), contentDescription = stringResource(R.string.to_my_location))
                         }
                     }
                 }
@@ -332,18 +337,15 @@ fun EditNodesScreen(viewModel: EditNodesViewModel, onBack: (discarded: Boolean) 
                         val n = ui.edit.points.size
                         // Zoals in de lijst en op het routescherm: "570 m", "12,4 km" (afgerond op hele km stond hier "0 km" of "1 km").
                         val length = remember(network, ui.edit.points) { formatDistance(network.routeLength(ui.edit.points)) }
-                        val title = buildString {
-                            append("Route · $n ${if (n == 1) "knooppunt" else "knooppunten"}")
-                            if (n >= 2) append(" · $length")
-                        }
+                        val count = pluralStringResource(R.plurals.junction_count, n, n)
+                        val title = stringResource(R.string.edit_title, if (n >= 2) "$count · $length" else count)
                         Text(title, style = MaterialTheme.typography.titleSmall)
                         val manual = ui.edit.route.count { !it.auto }
                         val hint = when {
-                            ui.edit.inserting -> "Tik een knooppunt op de kaart; het komt op de oranje plek."
-                            n == 0 -> "Tik op de kaart het knooppunt waar je begint."
-                            manual < 2 && ui.edit.locked == 0 -> "Tik nu je bestemming, of een knooppunt waar je langs wilt. " +
-                                "De knooppunten ertussen vult de app zelf in."
-                            else -> "Nieuwe knooppunten komen achteraan. Ergens tussen? Tik op Tussenvoegen."
+                            ui.edit.inserting -> stringResource(R.string.edit_hint_insert)
+                            n == 0 -> stringResource(R.string.edit_hint_start)
+                            manual < 2 && ui.edit.locked == 0 -> stringResource(R.string.edit_hint_destination)
+                            else -> stringResource(R.string.edit_hint_more)
                         }
                         Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -391,19 +393,19 @@ private fun InstructionBanner(edit: EditState, place: String, onCancel: () -> Un
         ) {
             if (inserting) {
                 Column(Modifier.weight(1f)) {
-                    Text("Tussenvoegen $place", style = MaterialTheme.typography.labelLarge, color = Color.White)
-                    Text("Tik een knooppunt op de kaart", style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.9f))
+                    Text(stringResource(R.string.insert_at, place), style = MaterialTheme.typography.labelLarge, color = Color.White)
+                    Text(stringResource(R.string.tap_junction), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.9f))
                 }
-                TextButton(onClick = onCancel) { Text("Annuleren", color = Color.White) }
+                TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel), color = Color.White) }
             } else {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "Tik je startknooppunt",
+                        stringResource(R.string.banner_tap_start),
                         style = MaterialTheme.typography.labelLarge,
                         color = OnOrangeContainer,
                     )
                     Text(
-                        "Zoek een plaats met het vergrootglas",
+                        stringResource(R.string.banner_search),
                         style = MaterialTheme.typography.bodySmall,
                         color = Color(0xFF56635B),
                     )
@@ -425,7 +427,7 @@ private fun MapLegend(zoomedOut: Boolean, expanded: Boolean, onExpandedChange: (
         if (zoomedOut) {
             Surface(shape = RoundedCornerShape(16.dp), color = Color.White.copy(alpha = 0.94f), shadowElevation = 2.dp) {
                 Text(
-                    "Tik op de kaart om daar in te zoomen",
+                    stringResource(R.string.tap_to_zoom),
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                     style = MaterialTheme.typography.labelMedium,
                     color = ink,
@@ -433,17 +435,18 @@ private fun MapLegend(zoomedOut: Boolean, expanded: Boolean, onExpandedChange: (
             }
         }
         if (!expanded) {
+            val showLegend = stringResource(R.string.legend_show)
             Surface(
                 onClick = { onExpandedChange(true) },
                 shape = RoundedCornerShape(16.dp),
                 color = Color.White.copy(alpha = 0.94f),
                 shadowElevation = 2.dp,
-                modifier = Modifier.semantics { contentDescription = "Legenda tonen" },
+                modifier = Modifier.semantics { contentDescription = showLegend },
             ) {
                 Row(Modifier.padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(R.drawable.ic_help), contentDescription = null, tint = ink, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Legenda", style = MaterialTheme.typography.labelMedium, color = ink)
+                    Text(stringResource(R.string.legend), style = MaterialTheme.typography.labelMedium, color = ink)
                 }
             }
             return@Column
@@ -456,20 +459,20 @@ private fun MapLegend(zoomedOut: Boolean, expanded: Boolean, onExpandedChange: (
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     val green = MaterialTheme.colorScheme.primary
-                    LegendItem("Knooppunt", ink) { LegendDot(fill = Color.White, border = EditMapLayers.NODE_BORDER_COLOR) }
-                    LegendItem("In je route", ink) { LegendDot(fill = green, border = green) }
-                    LegendItem("Tussenpunt", ink) { LegendDot(fill = EditMapLayers.AUTO_FILL_COLOR, border = green) }
-                    LegendItem("Volgorde", ink) {
+                    LegendItem(stringResource(R.string.legend_junction), ink) { LegendDot(fill = Color.White, border = EditMapLayers.NODE_BORDER_COLOR) }
+                    LegendItem(stringResource(R.string.legend_in_route), ink) { LegendDot(fill = green, border = green) }
+                    LegendItem(stringResource(R.string.legend_via), ink) { LegendDot(fill = EditMapLayers.AUTO_FILL_COLOR, border = green) }
+                    LegendItem(stringResource(R.string.legend_order), ink) {
                         Box(
                             Modifier.height(14.dp).background(EditMapLayers.BADGE_COLOR, RoundedCornerShape(7.dp)).padding(horizontal = 5.dp),
                             contentAlignment = Alignment.Center,
                         ) { Text("1", color = Color.White, fontSize = 9.sp, lineHeight = 9.sp, fontWeight = FontWeight.Bold) }
                     }
-                    LegendItem("Hier sluit je aan", ink) { LegendDot(fill = Color.White, border = Orange, ring = EditMapLayers.ANCHOR_RING_COLOR) }
-                    LegendItem("Direct verbonden", ink) { LegendDot(fill = Color.White, border = green, ring = EditMapLayers.SUGGESTION_RING_COLOR) }
+                    LegendItem(stringResource(R.string.legend_anchor), ink) { LegendDot(fill = Color.White, border = Orange, ring = EditMapLayers.ANCHOR_RING_COLOR) }
+                    LegendItem(stringResource(R.string.legend_connected), ink) { LegendDot(fill = Color.White, border = green, ring = EditMapLayers.SUGGESTION_RING_COLOR) }
                 }
                 IconButton(onClick = { onExpandedChange(false) }, modifier = Modifier.size(36.dp)) {
-                    Icon(painterResource(R.drawable.ic_close), contentDescription = "Legenda inklappen", tint = ink, modifier = Modifier.size(16.dp))
+                    Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.legend_collapse), tint = ink, modifier = Modifier.size(16.dp))
                 }
             }
         }
@@ -506,6 +509,9 @@ private const val LARGE_MAP_FRACTION = 0.75f
 @Composable
 private fun SplitHandle(mapFraction: Float, onDrag: (Float) -> Unit, onSet: (Float) -> Unit, onDragStopped: () -> Unit) {
     val large = mapFraction >= LARGE_MAP_FRACTION - 0.01f
+    val mapLarger = stringResource(R.string.map_larger)
+    val listLarger = stringResource(R.string.list_larger)
+    val description = stringResource(R.string.split_handle)
     val toggle = { onSet(if (large) AppSettings.DEFAULT_MAP_FRACTION else LARGE_MAP_FRACTION) }
     Box(
         Modifier.fillMaxWidth().height(22.dp)
@@ -514,12 +520,12 @@ private fun SplitHandle(mapFraction: Float, onDrag: (Float) -> Unit, onSet: (Flo
                 Orientation.Vertical,
                 onDragStopped = { onDragStopped() },
             )
-            .clickable(onClickLabel = if (large) "Lijst groter" else "Kaart groter", onClick = toggle)
+            .clickable(onClickLabel = if (large) listLarger else mapLarger, onClick = toggle)
             .semantics {
-                contentDescription = "Verdeling kaart en lijst"
+                contentDescription = description
                 customActions = listOf(
-                    CustomAccessibilityAction("Kaart groter") { onSet((mapFraction + 0.15f).coerceAtMost(MAX_MAP_FRACTION)); true },
-                    CustomAccessibilityAction("Lijst groter") { onSet((mapFraction - 0.15f).coerceAtLeast(MIN_MAP_FRACTION)); true },
+                    CustomAccessibilityAction(mapLarger) { onSet((mapFraction + 0.15f).coerceAtMost(MAX_MAP_FRACTION)); true },
+                    CustomAccessibilityAction(listLarger) { onSet((mapFraction - 0.15f).coerceAtLeast(MIN_MAP_FRACTION)); true },
                 )
             },
         contentAlignment = Alignment.Center,
@@ -534,9 +540,9 @@ private fun nextPointId(ui: EditNodesUiState): Long? =
 
 /**
  * De regels van de tijdlijn: de zelfgekozen knooppunten, met daartussen telkens één regel voor de
- * tussenpunten. Tijdens het navigeren begint de lijst bij "Je bent hier"; wat gefietst is ligt vast.
+ * tussenpunten. Tijdens het navigeren begint de lijst bij stringResource(R.string.you_are_here); wat gefietst is ligt vast.
  */
-private fun buildRows(state: EditState, nav: EditNavState?, refOf: (Long) -> String): List<TimelineRow> {
+private fun buildRows(state: EditState, nav: EditNavState?, res: Resources, refOf: (Long) -> String): List<TimelineRow> {
     val route = state.route
     val n = route.size
     val inserting = state.inserting
@@ -549,20 +555,15 @@ private fun buildRows(state: EditState, nav: EditNavState?, refOf: (Long) -> Str
     var slotAdded = false
 
     fun slot(): TimelineRow.Slot = if (inserting) {
-        val sub = buildString {
-            append("Tik een knooppunt op de kaart")
-            if (replaced.isNotEmpty()) {
-                append(" · vervangt ")
-                append(if (replaced.size == 1) "tussenpunt " else "tussenpunten ")
-                append(replaced.joinToString(", "))
-            }
-        }
-        TimelineRow.Slot(inserting = true, title = "Tussenvoegen", sub = sub)
+        val tap = res.getString(R.string.tap_junction)
+        val sub = if (replaced.isEmpty()) tap
+        else res.getQuantityString(R.plurals.slot_replaces, replaced.size, tap, replaced.joinToString(", "))
+        TimelineRow.Slot(inserting = true, title = res.getString(R.string.insert), sub = sub)
     } else {
         TimelineRow.Slot(
             inserting = false,
-            title = if (n == 0) "Startknooppunt" else "Volgende bestemming",
-            sub = if (n == 0) "Tik een knooppunt op de kaart" else "Tik een knooppunt op de kaart; wat ertussen ligt komt er vanzelf bij",
+            title = res.getString(if (n == 0) R.string.slot_start else R.string.slot_next),
+            sub = res.getString(if (n == 0) R.string.tap_junction else R.string.slot_next_text),
         )
     }
 
@@ -587,7 +588,7 @@ private fun buildRows(state: EditState, nav: EditNavState?, refOf: (Long) -> Str
                     points = (i until j).map { TimelineRow.Via(route[it].id, refOf(route[it].id)) },
                     insertAfter = if (inserting) null else anchor,
                     nextId = next,
-                    nextSub = next?.let { id -> nextText(refOf(id), nav) },
+                    nextSub = next?.let { id -> nextText(refOf(id), nav, res) },
                 ),
             )
         }
@@ -595,9 +596,9 @@ private fun buildRows(state: EditState, nav: EditNavState?, refOf: (Long) -> Str
         val ref = refOf(route[j].id)
         val next = nav != null && locked > 0 && j == locked
         val sub = when {
-            next -> "Volgende" + (nextText(ref, nav)?.let { " · $it" } ?: "")
-            j == 0 -> "Start"
-            j == n - 1 -> "Einde"
+            next -> nextText(ref, nav, res)?.let { res.getString(R.string.next_distance, it) } ?: res.getString(R.string.next)
+            j == 0 -> res.getString(R.string.start)
+            j == n - 1 -> res.getString(R.string.end)
             else -> null
         }
         rows.add(TimelineRow.Point(index = j, id = route[j].id, ref = ref, sub = sub, highlighted = state.lastAdded == j, next = next))
@@ -609,8 +610,8 @@ private fun buildRows(state: EditState, nav: EditNavState?, refOf: (Long) -> Str
 }
 
 /** "over 600 m" als [ref] het knooppunt is waar de navigatie nu heen gaat. */
-private fun nextText(ref: String, nav: EditNavState?): String? =
-    if (nav != null && nav.nextRef == ref) "over ${formatDistance(nav.distanceToNext)}" else null
+private fun nextText(ref: String, nav: EditNavState?, res: Resources): String? =
+    if (nav != null && nav.nextRef == ref) res.getString(R.string.in_distance, formatDistance(nav.distanceToNext)) else null
 
 @Composable
 private fun Timeline(
@@ -624,7 +625,8 @@ private fun Timeline(
     onShow: (List<Long>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val rows = remember(state, nav, refOf) { buildRows(state, nav, refOf) }
+    val res = LocalResources.current
+    val rows = remember(state, nav, res, refOf) { buildRows(state, nav, res, refOf) }
     val hereRow = rows.indexOfFirst { it is TimelineRow.Here }
     val first = rows.indexOfFirst { it !is TimelineRow.BeforeStart }
     val last = rows.indexOfLast { it !is TimelineRow.BeforeStart }
@@ -680,7 +682,7 @@ private fun BeforeStartRow(onClick: () -> Unit) {
     TextButton(onClick = onClick, contentPadding = PaddingValues(horizontal = 12.dp)) {
         Icon(painterResource(R.drawable.ic_insert_above), contentDescription = null, tint = OnOrangeContainer, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text("Invoegen vóór de start", color = OnOrangeContainer)
+        Text(stringResource(R.string.insert_before_start), color = OnOrangeContainer)
     }
 }
 
@@ -693,7 +695,7 @@ private fun PointRow(row: TimelineRow.Point, lines: Lines, onRemove: () -> Unit,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
-            Modifier.weight(1f).fillMaxHeight().clickable(onClickLabel = "Toon op kaart", onClick = onShow),
+            Modifier.weight(1f).fillMaxHeight().clickable(onClickLabel = stringResource(R.string.show_on_map), onClick = onShow),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.width(44.dp).fillMaxHeight().timelineLines(lines), contentAlignment = Alignment.Center) {
@@ -709,7 +711,7 @@ private fun PointRow(row: TimelineRow.Point, lines: Lines, onRemove: () -> Unit,
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("Knooppunt ${row.ref}", style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.junction_ref, row.ref), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (row.sub != null) {
                     Text(
                         row.sub,
@@ -724,7 +726,7 @@ private fun PointRow(row: TimelineRow.Point, lines: Lines, onRemove: () -> Unit,
         IconButton(onClick = onRemove) {
             Icon(
                 painterResource(R.drawable.ic_delete),
-                contentDescription = "Verwijder knooppunt ${row.ref}, stap ${row.index + 1}",
+                contentDescription = stringResource(R.string.remove_junction, row.ref, row.index + 1),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -742,9 +744,10 @@ private fun GapRow(row: TimelineRow.Gap, lines: Lines, onInsert: () -> Unit, onS
     val primary = MaterialTheme.colorScheme.primary
     Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
         val content = Modifier.weight(1f).fillMaxHeight()
+        val description = pluralStringResource(R.plurals.via_list, n, n, row.points.joinToString(", ") { it.ref })
         Row(
-            if (n == 0) content else content.clickable(onClickLabel = "Toon op kaart", onClick = onShow).semantics(mergeDescendants = true) {
-                contentDescription = (if (n == 1) "1 tussenpunt: " else "$n tussenpunten: ") + row.points.joinToString(", ") { it.ref }
+            if (n == 0) content else content.clickable(onClickLabel = stringResource(R.string.show_on_map), onClick = onShow).semantics(mergeDescendants = true) {
+                contentDescription = description
             },
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -755,17 +758,17 @@ private fun GapRow(row: TimelineRow.Gap, lines: Lines, onInsert: () -> Unit, onS
             }
             Spacer(Modifier.width(12.dp))
             if (n == 0) {
-                Text("Geen tussenpunten", style = MaterialTheme.typography.bodyMedium, color = muted, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.via_none), style = MaterialTheme.typography.bodyMedium, color = muted, modifier = Modifier.weight(1f))
             } else {
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Via", style = MaterialTheme.typography.bodyMedium, color = muted)
+                        Text(stringResource(R.string.via), style = MaterialTheme.typography.bodyMedium, color = muted)
                         Spacer(Modifier.width(4.dp))
                         ViaBadges(row.points, row.nextId, Modifier.weight(1f))
                     }
                     Text(
-                        row.nextSub?.let { "Volgende ${row.points.first { p -> p.id == row.nextId }.ref} · $it" }
-                            ?: if (n == 1) "1 tussenpunt" else "$n tussenpunten",
+                        row.nextSub?.let { stringResource(R.string.next_ref_distance, row.points.first { p -> p.id == row.nextId }.ref, it) }
+                            ?: pluralStringResource(R.plurals.via_count, n, n),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (row.nextSub != null) primary else muted,
                         fontWeight = if (row.nextSub != null) FontWeight.Medium else null,
@@ -846,12 +849,12 @@ private fun InsertButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Icon(painterResource(R.drawable.ic_insert_below), contentDescription = null, tint = OnOrangeContainer, modifier = Modifier.size(16.dp))
-            Text("Tussenvoegen", style = MaterialTheme.typography.labelMedium, color = OnOrangeContainer, maxLines = 1)
+            Text(stringResource(R.string.insert), style = MaterialTheme.typography.labelMedium, color = OnOrangeContainer, maxLines = 1)
         }
     }
 }
 
-/** "Je bent hier": de eerste regel tijdens het navigeren. */
+/** stringResource(R.string.you_are_here): de eerste regel tijdens het navigeren. */
 @Composable
 private fun HereRow(lines: Lines) {
     val ink = MaterialTheme.colorScheme.onSurface
@@ -865,7 +868,7 @@ private fun HereRow(lines: Lines) {
             }
         }
         Spacer(Modifier.width(12.dp))
-        Text("Je bent hier", style = MaterialTheme.typography.labelLarge, color = ink)
+        Text(stringResource(R.string.you_are_here), style = MaterialTheme.typography.labelLarge, color = ink)
     }
 }
 
@@ -883,8 +886,8 @@ private fun NextNodeChip(ref: String, distance: Double) {
                 Text(ref, color = primary, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1)
             }
             Column {
-                Text("Volgende knooppunt", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f))
-                Text("over ${formatDistance(distance)}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary)
+                Text(stringResource(R.string.next_junction), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f))
+                Text(stringResource(R.string.in_distance, formatDistance(distance)), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary)
             }
         }
     }
@@ -930,7 +933,7 @@ private fun SlotRow(row: TimelineRow.Slot, lines: Lines, onCancel: () -> Unit) {
                 Text(row.sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (row.inserting) {
-                TextButton(onClick = onCancel) { Text("Annuleren", color = OnOrangeContainer) }
+                TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel), color = OnOrangeContainer) }
             }
         }
     }

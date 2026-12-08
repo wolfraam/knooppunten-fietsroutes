@@ -19,10 +19,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.wolfraam.knooppunten.R
 import io.github.wolfraam.knooppunten.ui.about.Sources
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
@@ -35,8 +37,6 @@ import org.maplibre.android.maps.MapView
  */
 const val PDOK_STYLE_ASSET = "pdok-pastel.json"
 const val PDOK_STYLE_URI = "asset://$PDOK_STYLE_ASSET"
-
-const val MAP_ATTRIBUTION = "© Kadaster · Knooppunten © OpenStreetMap-bijdragers"
 
 /** Lettertype dat de PDOK-glyphserver levert. */
 const val PDOK_BOLD_FONT = "Liberation Sans Bold"
@@ -93,12 +93,12 @@ fun rememberPdokMapView(minZoom: Double, maxZoom: Double, start: CameraPosition)
 fun MapAttribution(modifier: Modifier = Modifier, clickable: Boolean = true) {
     var open by rememberSaveable { mutableStateOf(false) }
     Text(
-        MAP_ATTRIBUTION,
+        stringResource(R.string.map_attribution),
         style = MaterialTheme.typography.labelSmall,
         color = Color(0xFF444444),
         modifier = modifier
             .background(Color.White.copy(alpha = 0.7f))
-            .then(if (clickable) Modifier.clickable(onClickLabel = "Bronnen tonen") { open = true } else Modifier)
+            .then(if (clickable) Modifier.clickable(onClickLabel = stringResource(R.string.sources_show)) { open = true } else Modifier)
             .padding(horizontal = 4.dp, vertical = 1.dp),
     )
     if (open) MapSourcesDialog(onDismiss = { open = false })
@@ -107,26 +107,26 @@ fun MapAttribution(modifier: Modifier = Modifier, clickable: Boolean = true) {
 @Composable
 private fun MapSourcesDialog(onDismiss: () -> Unit) {
     val uriHandler = LocalUriHandler.current
+    val ccBy = stringResource(R.string.source_map_license_url)
     fun open(url: String) { runCatching { uriHandler.openUri(url) } }
     AlertDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Sluiten") } },
-        title = { Text("Bronnen") },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
+        title = { Text(stringResource(R.string.sources)) },
         text = {
             Column {
                 Text(
-                    "Knooppunten en plaatsnamen © OpenStreetMap-bijdragers, beschikbaar onder de Open Database " +
-                        "License (ODbL).",
+                    stringResource(R.string.sources_osm_short),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                TextButton(onClick = { open(Sources.OSM_COPYRIGHT) }) { Text("Auteursrecht OpenStreetMap") }
-                TextButton(onClick = { open(Sources.OSM_FIX) }) { Text("Fout gezien? Verbeter de kaart") }
+                TextButton(onClick = { open(Sources.OSM_COPYRIGHT) }) { Text(stringResource(R.string.sources_osm_link_short)) }
+                TextButton(onClick = { open(Sources.OSM_FIX) }) { Text(stringResource(R.string.source_osm_fix)) }
                 Text(
-                    "Achtergrondkaart: BRT-Achtergrondkaart © Kadaster, via PDOK, onder CC BY 4.0; kleuren aangepast.",
+                    stringResource(R.string.sources_map_short),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 8.dp),
                 )
-                TextButton(onClick = { open(Sources.CC_BY) }) { Text("Licentie CC BY 4.0") }
+                TextButton(onClick = { open(ccBy) }) { Text(stringResource(R.string.source_map_license)) }
             }
         },
     )

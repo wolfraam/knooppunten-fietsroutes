@@ -1,25 +1,28 @@
 package io.github.wolfraam.knooppunten.navigation
 
+import io.github.wolfraam.knooppunten.Language
 import java.util.Locale
 
 /**
  * De route als GPX 1.1: het traject over de weg als track, en elk knooppunt als waypoint met
  * zijn nummer als naam. Zo is hij te gebruiken in fietscomputers en apps als Garmin of Komoot.
  */
-fun buildGpx(name: String, track: RouteTrack): String = buildString {
+fun buildGpx(name: String, track: RouteTrack, language: Language = Language.current): String = buildString {
+    val dutch = language == Language.DUTCH
     append("""<?xml version="1.0" encoding="UTF-8"?>""").append('\n')
-    append("""<gpx version="1.1" creator="Knooppunten Fietsroutes" xmlns="http://www.topografix.com/GPX/1/1" """)
+    val creator = if (dutch) "Knooppunten Fietsroutes" else "Dutch Cycle Junctions"
+    append("""<gpx version="1.1" creator="$creator" xmlns="http://www.topografix.com/GPX/1/1" """)
     append("""xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" """)
     append("""xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">""").append('\n')
     append("  <metadata>\n")
     append("    <name>").append(xml(name)).append("</name>\n")
-    append("    <desc>").append(xml(describe(track))).append("</desc>\n")
+    append("    <desc>").append(xml(describe(track, language))).append("</desc>\n")
     append("  </metadata>\n")
     for (k in track.knooppunten) {
         append("  <wpt ").append(coordinates(k.lat, k.lon)).append(">\n")
         append("    <name>").append(xml(k.ref)).append("</name>\n")
-        append("    <desc>Knooppunt ").append(xml(k.ref)).append("</desc>\n")
-        append("    <type>Fietsknooppunt</type>\n")
+        append(if (dutch) "    <desc>Knooppunt " else "    <desc>Junction ").append(xml(k.ref)).append("</desc>\n")
+        append(if (dutch) "    <type>Fietsknooppunt</type>\n" else "    <type>Cycle junction</type>\n")
         append("  </wpt>\n")
     }
     append("  <trk>\n")
@@ -40,8 +43,9 @@ fun gpxFileName(name: String): String {
     return (clean.ifEmpty { "route" }).take(80) + ".gpx"
 }
 
-private fun describe(track: RouteTrack): String =
-    "${formatDistance(track.length)} via knooppunten " + track.knooppunten.joinToString(" – ") { it.ref }
+private fun describe(track: RouteTrack, language: Language): String =
+    "${formatDistance(track.length, language)} via ${if (language == Language.DUTCH) "knooppunten" else "junctions"} " +
+        track.knooppunten.joinToString(" – ") { it.ref }
 
 private fun coordinates(lat: Double, lon: Double): String =
     String.format(Locale.ROOT, "lat=\"%.6f\" lon=\"%.6f\"", lat, lon)

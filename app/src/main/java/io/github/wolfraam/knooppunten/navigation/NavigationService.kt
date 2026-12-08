@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.content.res.Configuration
 import android.location.Location
 import android.location.LocationManager
 import android.os.Build
@@ -27,6 +28,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import io.github.wolfraam.knooppunten.Language
 import io.github.wolfraam.knooppunten.R
 import io.github.wolfraam.knooppunten.app
 import io.github.wolfraam.knooppunten.ui.edit.hasLocationPermission
@@ -45,6 +47,8 @@ class NavigationService : Service() {
     private var listening = false
     private var foreground = false
     private var speaker: Speaker? = null
+    /** De taal van de melding en de stem. */
+    private var language = Language.current
     private val guide = VoiceGuide { SystemClock.elapsedRealtime() }
     private var lastNotification: Pair<String, String>? = null
 
@@ -87,6 +91,18 @@ class NavigationService : Service() {
                 }
             }
         }
+    }
+
+    /** Andere taal gekozen tijdens de rit: melding en stem gaan mee. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        Language.update(this)
+        if (Language.current == language) return
+        language = Language.current
+        speaker?.shutdown()
+        speaker = null
+        createChannel()
+        updateNotification(session.state.value)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -177,8 +193,8 @@ class NavigationService : Service() {
     }
 
     private fun createChannel() {
-        val channel = NotificationChannel(CHANNEL_ID, "Navigatie", NotificationManager.IMPORTANCE_LOW).apply {
-            description = "Het volgende knooppunt tijdens het navigeren"
+        val channel = NotificationChannel(CHANNEL_ID, getString(R.string.notification_channel), NotificationManager.IMPORTANCE_LOW).apply {
+            description = getString(R.string.notification_channel_text)
             setShowBadge(false)
         }
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
@@ -209,7 +225,7 @@ class NavigationService : Service() {
             .setContentTitle(text.first)
             .setContentText(text.second)
             .setContentIntent(openIntent)
-            .addAction(R.drawable.ic_close, "Stoppen", stopIntent)
+            .addAction(R.drawable.ic_close, getString(R.string.stop), stopIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
@@ -225,22 +241,23 @@ class NavigationService : Service() {
         val info = ui.info
         val rejoin = ui.rejoin
         return when {
-            ui.loading -> "Navigatie" to ui.routeName
-            track == null -> "Navigatie" to "Deze route heeft te weinig knooppunten"
-            ui.arrived -> "Je bent er!" to "${formatDistance(ui.riddenTotal)} gefietst"
-            ui.locationStatus == LocationStatus.DISABLED -> "Locatie staat uit" to "Zet locatie aan om te navigeren"
-            info == null -> "Locatie zoeken…" to ui.routeName
-            ui.wrongWay -> "Keer om" to "Je fietst de verkeerde kant op"
+            ui.loading -> getString(R.string.notification_channel) to ui.routeName
+            track == null -> getString(R.string.notification_channel) to getString(R.string.notification_too_few)
+            ui.arrived -> getString(R.string.nav_arrived) to getString(R.string.notification_arrived, formatDistance(ui.riddenTotal))
+            ui.locationStatus == LocationStatus.DISABLED -> 
+                getString(R.string.notification_location_off) to getString(R.string.notification_turn_on_location)
+            info == null -> getString(R.string.searching_location) to ui.routeName
+            ui.wrongWay -> getString(R.string.nav_turn_around) to getString(R.string.notification_wrong_way)
             rejoin != null -> {
-                val title = if (ui.started) "Terug naar de route" else "Naar de route"
-                "$title · ${formatDistance(rejoin.distance)}" to
-                    (info.next?.let { "dan naar knooppunt ${track.knooppunten[it].ref}" } ?: ui.routeName)
+                val title = if (ui.started) R.string.notification_back_to_route else R.string.notification_to_route
+                getString(title, formatDistance(rejoin.distance)) to
+                    (info.next?.let { getString(R.string.notification_then_junction, track.knooppunten[it].ref) } ?: ui.routeName)
             }
             else -> {
                 val next = info.next?.let { track.knooppunten[it].ref }
-                val after = info.afterNext?.let { track.knooppunten[it].ref } ?: "einde"
-                "Naar $next · ${formatDistance(info.distanceToNext)}" to
-                    "daarna $after · nog ${formatDistance(info.remainingDistance)}"
+                val after = info.afterNext?.let { track.knooppunten[it].ref } ?: getString(R.string.label_end)
+                getString(R.string.notification_next, next, formatDistance(info.distanceToNext)) to
+                    getString(R.string.notification_after, after, formatDistance(info.remainingDistance))
             }
         }
     }

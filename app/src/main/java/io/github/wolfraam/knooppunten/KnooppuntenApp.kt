@@ -2,6 +2,7 @@ package io.github.wolfraam.knooppunten
 
 import android.app.Application
 import android.content.Context
+import android.content.res.Configuration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -36,6 +37,7 @@ class KnooppuntenApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        Language.update(this)
         // Alle kaarten: vectortegels van PDOK via MapLibre; geen API-sleutel nodig.
         MapLibre.getInstance(this)
         // PDOK-tegels bevatten geometrie ver buiten de tegel; MapLibre laat die overlopen tot
@@ -61,6 +63,12 @@ class KnooppuntenApp : Application() {
             RouteThumbnails.OLD_DIRS.forEach { File(cacheDir, it).deleteRecursively() }
             deleteSharedPreferences("osmdroid")
         }
+    }
+
+    /** Andere taal gekozen terwijl de app draait. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        Language.update(this)
     }
 }
 
