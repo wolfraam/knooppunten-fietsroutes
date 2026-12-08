@@ -5,9 +5,9 @@ Android-app waarmee je fietsroutes maakt van Nederlandse fietsknooppunten, en je
 **[Download in de Google Play Store](https://play.google.com/store/apps/details?id=io.github.wolfraam.knooppunten)**
 
 <p>
-  <img src="screenshots/bewerken.png" width="250" alt="Knooppunten kiezen op de kaart">
-  <img src="screenshots/route.png" width="250" alt="Overzicht van een route">
-  <img src="screenshots/navigeren.png" width="250" alt="Navigeren naar het volgende knooppunt">
+  <img src="../fastlane/metadata/android/nl-NL/images/phoneScreenshots/2_edit.png" width="250" alt="Knooppunten kiezen op de kaart">
+  <img src="../fastlane/metadata/android/nl-NL/images/phoneScreenshots/3_route.png" width="250" alt="Overzicht van een route">
+  <img src="../fastlane/metadata/android/nl-NL/images/phoneScreenshots/1_navigate.png" width="250" alt="Navigeren naar het volgende knooppunt">
 </p>
 
 ## Wat kan de app?
