@@ -1,17 +1,19 @@
-# Bouwt een ondertekende app-bundle (.aab) voor de Play Store bij een versietag, bijv. `v0.2` of `v1.0.3`.
-# De bundle staat daarna als artifact bij de workflow-run; uploaden naar de Play Console gaat met de hand.
+# Bouwt een ondertekende app-bundle (.aab) voor de Play Store zodra er op GitHub een release wordt gepubliceerd
+# (Releases › Draft a new release › Publish release). De tag van de release, bijv. `v1.0` of `v1.0.3`, bepaalt
+# het versienummer van de app. Een concept opslaan start nog niets.
+# De bundle en mapping.txt staan daarna als download bij de release; uploaden naar de Play Console gaat met de hand.
 #
-# Alleen wie schrijfrechten op de repo heeft kan een tag pushen of de workflow handmatig starten.
+# Alleen wie schrijfrechten op de repo heeft kan een release publiceren of de workflow handmatig starten.
 # Builds vanuit forks krijgen de secrets niet.
 name: Release-build
 
 on:
-  push:
-    tags: ["v*"]
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # bestanden aan de release toevoegen
 
 concurrency:
   group: release-${{ github.ref }}
@@ -28,7 +30,7 @@ jobs:
         id: version
         run: |
           if [[ "$GITHUB_REF_TYPE" != "tag" ]]; then
-            echo "::error::Start deze workflow op een versietag (bijv. v0.2), niet op een branch."
+            echo "::error::Start deze workflow op een versietag (bijv. v1.0), niet op een branch."
             exit 1
           fi
           name="${GITHUB_REF_NAME#v}"
@@ -92,11 +94,13 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/upload.jks"
 
-      - uses: actions/upload-artifact@v5
-        with:
-          name: knooppunten-${{ steps.version.outputs.name }}
-          path: |
-            app/build/outputs/bundle/release/app-release.aab
-            app/build/outputs/mapping/release/mapping.txt
-          if-no-files-found: error
-          retention-days: 30
+      - name: Bestanden aan de release toevoegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.name }}
+        run: |
+          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/knooppunten-$VERSION.aab"
+          cp app/build/outputs/mapping/release/mapping.txt "$RUNNER_TEMP/mapping.txt"
+          # --clobber: bij opnieuw draaien de bestaande bestanden vervangen.
+          gh release upload "$GITHUB_REF_NAME" --clobber \
+            "$RUNNER_TEMP/knooppunten-$VERSION.aab" "$RUNNER_TEMP/mapping.txt"

@@ -54,16 +54,13 @@ keytool -genkeypair -keystore upload.jks -alias upload -keyalg RSA -keysize 4096
 
 ### Release via GitHub Actions
 
-De workflow `.github/workflows/release.yml` bouwt een ondertekende bundle zodra je een versietag
-pusht:
+De workflow `.github/workflows/release.yml` bouwt een ondertekende bundle zodra je op GitHub
+een release publiceert: *Releases › Draft a new release*, maak een nieuwe tag aan (bijv. `v1.0`) en
+kies *Publish release*. Een concept opslaan of alleen een tag pushen start geen build.
 
-```sh
-git tag v0.2 && git push origin v0.2
-```
-
-De `versionName` komt uit de tag (`0.2`), de `versionCode` wordt `major*10000 + minor*100 + patch`
-(`v0.2` → 200, `v1.0.3` → 10003), dus tags moeten steeds hoger worden. De `.aab` en `mapping.txt`
-staan daarna onder *Artifacts* bij de workflow-run (30 dagen); upload de bundle met de hand in de
+De `versionName` komt uit de tag (`1.0`), de `versionCode` wordt `major*10000 + minor*100 + patch`
+(`v1.0` → 10000, `v1.0.3` → 10003), dus tags moeten steeds hoger worden. De `.aab` en `mapping.txt`
+staan daarna als download bij de release (onder *Assets*); upload de bundle met de hand in de
 Play Console en voeg `mapping.txt` toe voor leesbare crashrapporten.
 
 Eenmalig de secrets instellen (Settings › Secrets and variables › Actions):
