@@ -75,6 +75,44 @@ Eenmalig de secrets instellen (Settings › Secrets and variables › Actions):
 Lokaal bouwen zonder tag geeft `versionCode` 1 en `versionName` 0.1; geef ze anders mee met
 `./gradlew bundleRelease -PversionCode=200 -PversionName=0.2`.
 
+### Winkelvermelding (teksten en schermafbeeldingen)
+
+De teksten en schermafbeeldingen in de Play Store komen uit `fastlane/metadata/android`, in `nl-NL` en
+`en-GB` (die laatste gaat ook naar Amerikaans Engels). Pas ze hier aan en niet in de Play Console: de
+volgende upload overschrijft wat daar staat. Pictogram en feature graphic staan niet in de repo en
+blijven zoals ze in de Console staan.
+
+| Bestand | Maximaal |
+|---|---|
+| `title.txt` | 30 tekens |
+| `short_description.txt` | 80 tekens |
+| `full_description.txt` | 4000 tekens |
+| `images/phoneScreenshots/*.png` | 8 beelden, op volgorde van naam |
+
+Nieuwe schermafbeeldingen maken, in beide talen (met een draaiende emulator, Android 13 of hoger; de
+gegevens van de app op die emulator worden gewist):
+
+```sh
+./gradlew assembleDebug
+python3 tools/store_screenshots.py
+```
+
+Bekijk de beelden, commit ze en push naar `main`. Start daarna op GitHub *Actions › Winkelvermelding ›
+Run workflow*. Standaard is dat een proef: Google controleert alles, maar er verandert niets. Zet het
+vinkje uit om te publiceren; Google kan de wijziging eerst beoordelen. Dit staat los van een release
+van de app. Tijdens een gefaseerde uitrol (twee releases tegelijk in productie) weigert fastlane de
+upload; wacht dan tot de uitrol klaar is.
+
+De workflow logt zonder sleutelbestand in bij Google (Workload Identity, alleen vanaf `main` van deze
+repo). Nodig zijn een serviceaccount in Google Cloud dat in de Play Console is uitgenodigd met het recht
+om de winkelvermelding te beheren, en twee variabelen (Settings › Secrets and variables › Actions ›
+Variables):
+
+| Variabele | Inhoud |
+|---|---|
+| `GCP_SERVICE_ACCOUNT` | e-mailadres van het serviceaccount |
+| `GCP_WORKLOAD_IDENTITY_PROVIDER` | `projects/…/locations/global/workloadIdentityPools/github/providers/github` |
+
 Wat de app zelf regelt:
 
 - **Over de app** (Instellingen › Over de app): versie, bronnen met hun licenties, privacy en de
@@ -94,8 +132,7 @@ Nodig in de Play Console (niet in de code):
   gebruikt).
 - Verklaring voor de voorgrondservice met type `location` (navigatie met het scherm uit), met een
   korte video van de navigatie.
-- Inhoudsclassificatie, doelgroep, winkelvermelding met schermafbeeldingen, pictogram van
-  512×512 en een feature graphic van 1024×500.
+- Inhoudsclassificatie, doelgroep, pictogram van 512×512 en een feature graphic van 1024×500.
 
 ## Navigatie testen in de emulator
 

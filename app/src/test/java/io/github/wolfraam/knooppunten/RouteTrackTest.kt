@@ -233,6 +233,43 @@ class RouteTrackTest {
         assertEquals(3, track.info(p.along!!).remainingNodes)
     }
 
+    /** Rondje 1 -> 2 -> 4 -> 1 van ruim 3 km, met op het eerste stuk om de 100 m een punt (zoals een echt pad). */
+    private val loop by lazy {
+        val path = encode(*(0..10).flatMap { listOf(52.0, lonAt(it * 100.0)) }.toDoubleArray())
+        val n = KnooppuntNetwork.parse(
+            sequenceOf("N,1,1,52.0,5.0", "N,2,2,52.0,5.0146", "N,4,4,52.009,5.0146", "E,1,2,$path", "E,2,4", "E,4,1")
+        )
+        RouteTrack.build(n, listOf(1L, 2L, 4L, 1L))!!
+    }
+
+    @Test
+    fun oldFirstFixOnLoopIsNotArrived() {
+        // De eerste positie is nog een oude, 380 m verderop; daarna sta je op het begin (en eind) van het rondje.
+        val p = RouteProgress(loop)
+        p.update(Fix(52.0, lonAt(380.0)))
+        p.update(Fix(52.0, 5.0))
+        assertTrue(p.onRoute)
+        assertFalse(p.wrongWay)
+        assertEquals(0.0, p.along!!, 1.0)
+        assertEquals(0.0, p.startAlong!!, 1.0)
+        assertEquals(1, loop.info(p.along!!).next)
+        p.update(Fix(52.0, lonAt(20.0)))
+        assertEquals(20.0, p.along!!, 2.0)
+        assertFalse(p.wrongWay)
+    }
+
+    @Test
+    fun ownWayToTheEndIsArrived() {
+        // Vlak na het begin de route verlaten en via een andere weg naar het eind: wel aangekomen.
+        val p = RouteProgress(straight)
+        p.update(Fix(52.0, lonAt(20.0)))
+        for (m in 100..1900 step 200) p.update(Fix(52.0 + 200.0 / 111_195.0, lonAt(m.toDouble())))
+        assertFalse(p.onRoute)
+        p.update(Fix(52.0, lonAt(2000.0)))
+        assertTrue(p.onRoute)
+        assertNull(straight.info(p.along!!).next)
+    }
+
     @Test
     fun startingAtEndSendsYouToBeginning() {
         // Navigatie aangezet op de bestemming (of een oude positie van de vorige rit): niet 'aangekomen'.

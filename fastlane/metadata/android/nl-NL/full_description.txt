@@ -1,0 +1,38 @@
+ECHT GRATIS, ZONDER RECLAME
+• Alle functies zijn gratis, ook de navigatie, offline kaarten en GPX-export.
+• Geen reclame, geen abonnement, geen in-app-aankopen.
+• Geen account nodig: installeren en fietsen.
+
+ROUTE MAKEN
+• Tik je start en je bestemming aan op de kaart. De knooppunten ertussen vult de app zelf in.
+• Wil je ergens langs? Tik een extra knooppunt aan, of voeg er een tussen op de plek die jij kiest.
+• Zoek een plaats of wijk om te beginnen, of start gewoon op je eigen locatie.
+• De route krijgt vanzelf een naam, zoals "Rondje Hilversum" of "Baarn – Soest". Die kun je altijd aanpassen.
+• Alles wordt meteen bewaard, en een foutje maak je ongedaan met één tik.
+
+NAVIGEREN
+• Bovenaan zie je steeds het volgende knooppunt, hoe ver het nog is en welk knooppunt daarna komt.
+• Een stem vertelt welke kant je op moet: "Over 300 meter knooppunt 20, daar linksaf naar 30".
+• Van de route geraakt? Het scherm wordt oranje en wijst je met een pijl en de afstand terug naar de route.
+• De kaart draait mee met je rijrichting en volgt je terwijl je fietst.
+• Je ziet hoe laat je aankomt, hoeveel knooppunten en kilometers je nog te gaan hebt, je snelheid en je gemiddelde.
+• De navigatie loopt door met het scherm uit, met een melding in beeld.
+
+OFFLINE EN DELEN
+• Download de kaart van je route vooraf, dan heb je onderweg geen mobiele data nodig.
+• Sla je route op als GPX-bestand of deel hem, bijvoorbeeld met je Garmin of Komoot.
+
+EEN DUIDELIJKE KAART
+De achtergrondkaart is de BRT-Achtergrondkaart van het Kadaster, met een eigen rustig kleurenpalet. Straatnamen blijven leesbaar als de kaart meedraait. De lijnen tussen de knooppunten volgen de fietspaden.
+
+OPEN SOURCE
+De volledige broncode staat op GitHub, onder de Apache License 2.0. Iedereen kan zien hoe de app werkt, en wat hij wel en niet met je gegevens doet. Heb je een idee, een fout gevonden of wil je meebouwen? Je bent welkom:
+https://github.com/wolfraam/knooppunten-fietsroutes
+
+PRIVACY
+Geen tracking. Je routes staan alleen op je telefoon. Je locatie wordt alleen gebruikt om je positie te tonen en te navigeren, en verlaat je telefoon niet.
+
+GOED OM TE WETEN
+• De app is er in het Nederlands en Engels.
+• De kaart dekt Nederland; over de grens worden de knooppunten en de route wel getekend, maar de achtergrond niet.
+• Knooppuntgegevens © OpenStreetMap-bijdragers (ODbL). Achtergrondkaart © Kadaster (CC BY 4.0).

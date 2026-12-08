@@ -1,0 +1,53 @@
+# Zet de teksten en schermafbeeldingen uit fastlane/metadata/android in de Play Store (Nederlands en Engels).
+# Staat los van release.yml: start hem met de hand wanneer de vermelding moet veranderen
+# (Actions › Winkelvermelding › Run workflow, op main).
+#
+# Standaard is het een proef: Google controleert alles, maar er verandert niets. Zet het vinkje uit om te publiceren.
+# Inloggen gaat via Workload Identity, zonder sleutelbestand; zie docs/ONTWIKKELEN.md.
+name: Winkelvermelding
+
+on:
+  workflow_dispatch:
+    inputs:
+      proef:
+        description: Alleen controleren, niets publiceren
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write # tijdelijk inloggen bij Google Cloud
+
+concurrency:
+  group: store-listing
+  cancel-in-progress: false
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Controleren of dit main is
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Start deze workflow op main; Google Cloud weigert andere branches."
+          exit 1
+
+      - uses: actions/checkout@v5
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+
+      - name: Inloggen bij Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Vermelding bijwerken
+        env:
+          FASTLANE_SKIP_UPDATE_CHECK: "1"
+          FASTLANE_OPT_OUT_USAGE: "1"
+        run: bundle exec fastlane android vermelding proef:${{ inputs.proef }}

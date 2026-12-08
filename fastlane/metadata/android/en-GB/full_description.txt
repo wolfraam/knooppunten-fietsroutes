@@ -1,0 +1,40 @@
+The Netherlands has a nationwide network of numbered cycle junctions ("knooppunten"). Green signs point the way from one number to the next. With this app you put together your own route and let it guide you from junction to junction.
+
+TRULY FREE, NO ADS
+• Every feature is free, including navigation, offline maps and GPX export.
+• No ads, no subscription, no in-app purchases.
+• No account needed: install and start cycling.
+
+CREATE A ROUTE
+• Tap your start and your destination on the map. The app fills in the junctions in between.
+• Want to pass somewhere along the way? Tap an extra junction, or insert one exactly where you want it.
+• Search for a town or neighbourhood to begin, or simply start from your own location.
+• Your route gets a name automatically, such as "Hilversum loop" or "Baarn – Soest". You can always change it.
+• Everything is saved straight away, and one tap undoes a mistake.
+
+NAVIGATE
+• At the top you always see the next junction, how far it is and which junction comes after that.
+• A voice tells you which way to go at the next junction.
+• Left the route? The screen turns orange, and an arrow and the distance show you the way back.
+• The map turns with your direction of travel and follows you as you cycle.
+• See when you will arrive, how many junctions and kilometres are left, your speed and your average.
+• Navigation continues with the screen off, with a notification showing the next junction.
+
+OFFLINE AND SHARING
+• Download the map of your route in advance, and you won't need mobile data on the way.
+• Save your route as a GPX file or share it, for example with Garmin or Komoot.
+
+A CLEAR MAP
+The background map comes from Kadaster, the Dutch land registry, in a calm colour palette of our own. Street names stay readable when the map turns. The lines between junctions follow the cycle paths.
+
+OPEN SOURCE
+The full source code is on GitHub under the Apache License 2.0. Anyone can see how the app works, and what it does and doesn't do with your data. Have an idea, found a bug or want to help? You're welcome:
+https://github.com/wolfraam/knooppunten-fietsroutes
+
+PRIVACY
+No tracking. Your routes are only on your phone. Your location is only used to show your position and to navigate, and never leaves your phone.
+
+GOOD TO KNOW
+• The app is available in English and Dutch.
+• The map covers the Netherlands. Across the border, junctions and routes are still drawn, but without a background map.
+• Junction data © OpenStreetMap contributors (ODbL). Background map © Kadaster (CC BY 4.0).

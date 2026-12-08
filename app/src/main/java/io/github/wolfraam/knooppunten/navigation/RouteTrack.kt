@@ -343,6 +343,11 @@ class RouteProgress(val track: RouteTrack) {
             // Ver van de vorige plek (begin, na een omweg of na lang scherm-uit): het hele traject.
             val any = track.match(fix.lat, fix.lon, preferFrom = current?.minus(JITTER_M) ?: 0.0, heading = gpsBearing) ?: return
             val on = any.offset <= threshold
+            if (on && any.along >= endZone && barelyStarted()) {
+                // In één keer van vlak na de start naar het einde: de eerdere positie was een oude. Opnieuw beginnen.
+                reset()
+                return update(fix, gpsBearing)
+            }
             if (current == null || on) accept(any, on) else {
                 offset = any.offset
                 onRoute = false
@@ -350,6 +355,24 @@ class RouteProgress(val track: RouteTrack) {
         }
         rejoin = if (onRoute) null else along?.let { rejoinFrom(fix, it) }
         checkDirection(gpsBearing)
+    }
+
+    /** Nog op de route en nauwelijks gereden sinds het eerste punt erop. */
+    private fun barelyStarted(): Boolean {
+        val a = along ?: return false
+        val start = startAlong ?: return false
+        return onRoute && a - start < BARELY_STARTED_M
+    }
+
+    /** Alsof er nog geen positie is geweest. */
+    private fun reset() {
+        along = null
+        startAlong = null
+        onRoute = false
+        wrongWay = false
+        againstCount = 0
+        withCount = 0
+        peak = null
     }
 
     /**
@@ -434,6 +457,8 @@ class RouteProgress(val track: RouteTrack) {
         private const val JITTER_M = 20.0
         /** Zo dicht bij het einde begin je niet: eerst naar het begin (hooguit de helft van de route). */
         private const val END_ZONE_M = 100.0
+        /** Wie minder dan dit gereden heeft en ineens bij het einde is, begint opnieuw. */
+        private const val BARELY_STARTED_M = 100.0
 
         /** Koers van het toestel die zoveel graden of meer van het traject afwijkt gaat ertegenin. */
         private const val AGAINST_DEG = 120f

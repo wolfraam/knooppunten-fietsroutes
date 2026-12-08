@@ -138,7 +138,8 @@ fun RouteListScreen(
             if (!routes.isNullOrEmpty()) {
                 ExtendedFloatingActionButton(
                     onClick = { viewModel.create(onCreated) },
-                    icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
+                    // De knop verbergt zijn tekst voor TalkBack; de naam komt daarom van het icoon.
+                    icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = stringResource(R.string.new_route)) },
                     text = { Text(stringResource(R.string.new_route)) },
                 )
             }

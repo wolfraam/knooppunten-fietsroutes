@@ -1,0 +1,29 @@
+# Zet de teksten en schermafbeeldingen uit fastlane/metadata/android in de Play Store.
+# Wordt gestart door .github/workflows/store-listing.yml; zie docs/ONTWIKKELEN.md.
+require "fileutils"
+require "tmpdir"
+
+default_platform(:android)
+
+platform :android do
+  desc "Winkelvermelding controleren, of met proef:false ook publiceren"
+  lane :vermelding do |options|
+    Dir.mktmpdir do |dir|
+      # Een lane draait in de map fastlane/.
+      FileUtils.cp_r(File.expand_path("metadata/android") + "/.", dir)
+      # Play kent Brits en Amerikaans Engels als aparte talen; beide krijgen dezelfde vermelding.
+      FileUtils.cp_r(File.join(dir, "en-GB"), File.join(dir, "en-US"))
+
+      upload_to_play_store(
+        metadata_path: dir,
+        json_key: ENV.fetch("GOOGLE_APPLICATION_CREDENTIALS"),
+        validate_only: options[:proef] != false,
+        sync_image_upload: true,
+        # De app zelf gaat via release.yml en de Play Console.
+        skip_upload_apk: true,
+        skip_upload_aab: true,
+        skip_upload_changelogs: true
+      )
+    end
+  end
+end

@@ -11,3 +11,9 @@ __pycache__/
 keystore.properties
 *.jks
 *.keystore
+
+# fastlane (winkelvermelding)
+fastlane/README.md
+fastlane/report.xml
+.bundle/
+vendor/bundle/
